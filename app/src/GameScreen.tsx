@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useEngine } from "@pkhex-everywhere/react";
 import { ArrowLeftRight, Menu } from "lucide-react";
@@ -441,6 +440,7 @@ export function GameScreen({
                 system={game.system}
                 fastForward={fastForward}
                 lift={skinned ? controlsLift(spare, padScale) : 0}
+                onEditSave={lock.guard("editSave", forwardTo("editor"))}
               />
 
               {rates && (
