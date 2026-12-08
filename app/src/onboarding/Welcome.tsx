@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { ArrowRightLeft, FolderHeart, FolderInput, Folder, History, Sparkles, TriangleAlert } from "lucide-react";
 import { AppIcon } from "@/components/AppIcon";
@@ -33,7 +34,7 @@ function Choices({
       <div className="grid justify-items-center gap-3 text-center">
         <span className="flex items-center gap-3">
           <AppIcon className="size-14" />
-          <span className="font-pixel text-3xl font-semibold tracking-[0.02em]">pkhemu</span>
+          <span className="font-pixel text-3xl font-semibold tracking-[0.02em]">FiiFiiMon</span>
         </span>
         <SystemChips systems={systems} />
         <h1 className="mt-4 font-heading text-2xl font-medium">Let's get your games in</h1>
@@ -58,7 +59,7 @@ function Choices({
         {gamesFolder.pickPrevious && (
           <Choice
             icon={<History />}
-            title="I've used pkhemu before"
+            title="I've used FiiFiiMon before"
             line="Pick the folder you used before."
             onClick={onPrevious}
           />
@@ -99,8 +100,8 @@ export function NewFolder({
         <p className="text-sm text-muted-foreground">
           {line ??
             (isIos(gamesFolder.device)
-              ? "pkhemu keeps your games and saves here. You'll find it in the Files app."
-              : `pkhemu keeps your games and saves here. They stay on the ${gamesFolder.device} even if you uninstall the app.`)}
+              ? "FiiFiiMon keeps your games and saves here. You'll find it in the Files app."
+              : `FiiFiiMon keeps your games and saves here. They stay on the ${gamesFolder.device} even if you uninstall the app.`)}
         </p>
       </div>
       <p className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 font-mono text-sm">
@@ -145,7 +146,7 @@ export function PreviousFolder({ onBack }: { onBack(): void }) {
         <span className="flex size-12 items-center justify-center rounded-full bg-primary/15 text-primary">
           <History className="size-6" />
         </span>
-        <h1 className="font-heading text-2xl font-medium">Pick your pkhemu folder</h1>
+        <h1 className="font-heading text-2xl font-medium">Pick your FiiFiiMon folder</h1>
         <p className="text-sm text-muted-foreground">
           It's usually Documents/pkhemu. Your games, saves and states come back as they were.
         </p>
@@ -153,7 +154,7 @@ export function PreviousFolder({ onBack }: { onBack(): void }) {
       {unfamiliar && (
         <Alert>
           <TriangleAlert />
-          <AlertTitle>No pkhemu games in {unfamiliar.label}</AlertTitle>
+          <AlertTitle>No FiiFiiMon games in {unfamiliar.label}</AlertTitle>
           <AlertDescription>
             This folder has no gb, gbc, gba or nds folders. If your saves are somewhere else, pick that folder.
           </AlertDescription>
