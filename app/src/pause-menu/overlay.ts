@@ -20,14 +20,14 @@ export type Overlay =
 
 const backFrom: Record<Exclude<Overlay, "editor">, Overlay | undefined> = {
   menu: undefined,
-  saveState: "menu",
-  loadState: "menu",
-  cheats: "menu",
-  transferPak: "menu",
-  skin: "menu",
-  research: "menu",
+  saveState: undefined,
+  loadState: undefined,
+  cheats: undefined,
+  transferPak: undefined,
+  skin: undefined,
+  research: undefined,
   pokemonInfo: undefined,
-  achievements: "menu",
+  achievements: undefined,
   achievement: undefined,
 };
 
@@ -44,21 +44,30 @@ export function useOverlay(input: Input, onBackGesture: OnBackGesture) {
 
   useEffect(() => {
     if (overlay && overlay !== "menu") return;
+
     return input.onEvent((event) => {
       if (capturingPads()) return;
-      if (event === "pauseMenu") show((overlay) => (overlay ? undefined : "menu"));
+
+      // L'événement pauseMenu n'ouvre plus aucun menu.
       if (event === "editor") show("editor");
     });
   }, [input, overlay]);
 
   useEffect(() => {
     if (editing) return;
+
     return onBackGesture(() => {
       const from = latest.current;
-      if (!from) return show("menu");
-      const to = from === "editor" ? "menu" : backFrom[from];
-      if (to) navigate("back", () => show(to));
-      else show(undefined);
+
+      if (!from) return;
+
+      const to = from === "editor" ? undefined : backFrom[from];
+
+      if (to) {
+        navigate("back", () => show(to));
+      } else {
+        show(undefined);
+      }
     });
   }, [onBackGesture, editing]);
 
