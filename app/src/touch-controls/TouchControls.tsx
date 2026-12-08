@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FastForward as FastForwardIcon, Lock, Menu } from "lucide-react";
 import { cn } from "cn";
@@ -134,11 +135,13 @@ function ActionButton({
   label,
   pressed,
   onPress,
+  disabled = false,
   children,
 }: {
   label: string;
   pressed?: boolean;
   onPress(): void;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   const { tap } = useHaptics();
@@ -148,19 +151,21 @@ function ActionButton({
       tabIndex={-1}
       aria-label={label}
       aria-pressed={pressed}
+      aria-disabled={disabled}
+      disabled={disabled}
       data-pressed={pressed}
       data-part="action"
       className={cn(
         "flex size-11 items-center justify-center rounded-full border border-pad-border landscape:size-9 [&_svg]:size-4.5",
         padSurface,
         "data-[pressed=true]:border-primary data-[pressed=true]:bg-primary data-[pressed=true]:text-primary-foreground",
+        disabled && "cursor-not-allowed opacity-35",
       )}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        if (disabled || event.button !== 0) return;
         tap();
         onPress();
       }}
-      // The tap's click would otherwise land on whatever opened under the finger, like the pause menu's Quit.
       onTouchEnd={(event) => event.preventDefault()}
     >
       {children}
@@ -209,7 +214,6 @@ function Dpad({ press, hold, className = "size-36" }: { press: Press; hold: Hold
       onPointerCancel={release}
       onLostPointerCapture={release}
     >
-      {/* Each arm's ring reaches under the arms drawn after it and the centre, leaving one outline around the cross. */}
       {arm(buttons.up, "up", "top-0 left-1/3 rounded-t-lg", <ChevronUp />)}
       {arm(buttons.down, "down", "bottom-0 left-1/3 rounded-b-lg", <ChevronDown />)}
       {arm(buttons.left, "left", "top-1/3 left-0 rounded-l-lg", <ChevronLeft />)}
@@ -220,7 +224,6 @@ function Dpad({ press, hold, className = "size-36" }: { press: Press; hold: Hold
 }
 
 const STICK_DEAD_ZONE = 0.1;
-// Full tilt is this far from where the thumb landed, as a share of the zone's width.
 const STICK_REACH = 1 / 3;
 
 type StickTouch = { pointerId: number; x: number; y: number; tilt: [number, number] };
@@ -309,7 +312,6 @@ function Side({ className, children }: { className?: string; children: ReactNode
   return <div className={cn("pointer-events-auto flex w-36 flex-col items-center gap-4", className)}>{children}</div>;
 }
 
-// A side's 9rem plus a gap, past the same edge padding as the controls.
 export function clearOfTouchControls(side: "left" | "right" | "both") {
   return { left: "landscape:pl-[11rem]", right: "landscape:pr-[11rem]", both: "landscape:px-[11rem]" }[side];
 }
@@ -322,7 +324,6 @@ export function useTouchControlsShown(input: Input) {
 
 const shoulder = "h-11 w-21 rounded-lg";
 const small = "h-11 w-14 rounded-full text-sm landscape:h-9";
-// Tailwind's spacing and text sizes derive from these, so the controls' sizes follow --pad-scale.
 const scaled =
   "[--spacing:calc(0.25rem*var(--pad-scale))] [--text-base:calc(var(--spacing)*4)] [--text-sm:calc(var(--spacing)*3.5)] [--text-xl:calc(var(--spacing)*5)]";
 const controlsBody =
@@ -330,7 +331,7 @@ const controlsBody =
 
 function PauseMenuButton({ input }: { input: Input }) {
   return (
-    <ActionButton label="Pause menu" onPress={() => input.send("pauseMenu")}>
+    <ActionButton label="Menu (désactivé)" onPress={() => input.send("pauseMenu")} disabled>
       <Menu />
     </ActionButton>
   );
@@ -422,12 +423,10 @@ function GcControls({ input, fastForward, scale, lift }: ControlsProps) {
 
   return (
     <AnalogControls input={input} scale={scale} lift={lift} press={press} hold={hold} l={gcButtons.l}>
-      {/* Above R as on the pad, but beside it in landscape, where the column would outgrow a short screen. */}
       <div className="relative flex items-center gap-2">
         <GameButton label="Z" button={gcButtons.z} press={press} hold={hold} part="face" tint="z" className="absolute right-2.5 bottom-full mb-2 h-8 w-16 rounded-full text-sm landscape:static landscape:mb-0 landscape:w-12" />
         <GameButton label="R" button={gcButtons.r} press={press} hold={hold} part="shoulder" className={analogShoulder} />
       </div>
-      {/* X and Y tuck under A, so A's rim cuts the pad's kidney shapes into them. */}
       <div className="relative size-36">
         <GameButton label="Y" button={gcButtons.y} press={press} hold={hold} part="face" tint="xy" className={cn(face, "top-2 left-5 h-12 w-18 pb-2 text-sm")} />
         <GameButton label="X" button={gcButtons.x} press={press} hold={hold} part="face" tint="xy" className={cn(face, "top-8 left-22 h-18 w-12 pl-3 text-sm")} />
@@ -450,7 +449,6 @@ function Controls({ input, system, fastForward, scale, lift }: ControlsProps) {
   const circlePad = system === "3ds";
   const shoulders = system === "gba" || system === "nds" || circlePad;
   const shoulderShape = cn(shoulder, circlePad && "landscape:h-9");
-  // The circle pad makes the left side the taller one, so both sides span it to keep L and R level.
   const side = cn(circlePad && "justify-between self-stretch landscape:gap-2");
 
   return (
@@ -503,7 +501,6 @@ export function TouchControls({
   input: Input;
   system: System;
   fastForward: FastForward;
-  /** How far to raise the controls from the bottom edge, in CSS pixels, without changing the layout. */
   lift?: number;
 }) {
   const scale = usePadScale();
