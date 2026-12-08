@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useEngine } from "@pkhex-everywhere/react";
 import { ArrowLeftRight, Menu } from "lucide-react";
@@ -430,7 +431,7 @@ export function GameScreen({
                     aria-hidden
                     className="absolute top-full left-0.5 mt-6 font-pixel text-[17px] font-semibold tracking-[0.04em] text-(--skin-wordmark)"
                   >
-                    pkhemu
+                    FiiFiiMon
                   </span>
                 )}
               </Player>
