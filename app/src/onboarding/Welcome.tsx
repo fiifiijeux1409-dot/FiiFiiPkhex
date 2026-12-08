@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { ArrowRightLeft, FolderHeart, FolderInput, Folder, History, Sparkles, TriangleAlert } from "lucide-react";
 import { AppIcon } from "@/components/AppIcon";
@@ -106,7 +105,7 @@ export function NewFolder({
       </div>
       <p className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 font-mono text-sm">
         <Folder className="size-4 shrink-0 text-muted-foreground" />
-        Documents/pkhemu
+        Documents/FiiFiiMon
       </p>
       {gamesFolder.device === "phone" && (
         <p className="text-sm text-muted-foreground">Android asks you to allow it next. Tap Use this folder, then Allow.</p>
