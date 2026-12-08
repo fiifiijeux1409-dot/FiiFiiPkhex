@@ -370,7 +370,7 @@ export function LibraryScreen({
         title={
           <span className="flex items-center gap-2.5">
             <AppIcon className="size-6.5 shrink-0 sm:size-7" />
-            <span className="font-pixel text-xl font-semibold tracking-[0.02em]">pkhemu</span>
+            <span className="font-pixel text-xl font-semibold tracking-[0.02em]">FiiFiiMon</span>
           </span>
         }
       >
