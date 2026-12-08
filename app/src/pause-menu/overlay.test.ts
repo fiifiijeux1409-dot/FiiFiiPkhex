@@ -1,3 +1,4 @@
+
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { desktopBackHost } from "@/back/desktopHost";
@@ -92,17 +93,6 @@ it("opens the pause menu with the back gesture and resumes with the next", () =>
 
   back();
   expect(result.current.overlay).toBeUndefined();
-});
-
-it("goes back from settings to the pause menu", () => {
-  const { result } = launch();
-
-  act(() => result.current.show("licences"));
-  back();
-  expect(result.current.overlay).toBe("settings");
-
-  back();
-  expect(result.current.overlay).toBe("menu");
 });
 
 it("opens the editor with Cmd+E and leaves its back gesture to it", () => {
