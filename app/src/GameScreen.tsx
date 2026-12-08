@@ -1,8 +1,9 @@
+
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useEngine } from "@pkhex-everywhere/react";
 import { ArrowLeftRight, Menu } from "lucide-react";
 import { cn } from "cn";
-import { useBackGesture, useGoBack } from "@/back/back";
+import { useBackGesture } from "@/back/back";
 import { CheatsScreen } from "@/cheats/CheatsScreen";
 import { tauriCheatsHost } from "@/cheats/tauriHost";
 import { PadSetupPrompt } from "@/controllers/PadSetupPrompt";
@@ -26,7 +27,6 @@ import { useExperiments } from "@/lab/lab";
 import type { Game } from "@/library/scan";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useWideScreen } from "@/lib/useWideScreen";
-import { LicencesScreen } from "@/licences/LicencesScreen";
 import { useMemoryNotice } from "@/memory-notice/memoryNotice";
 import { tauriMemoryNoticeHost } from "@/memory-notice/tauriHost";
 import { navigate, Screen } from "@/plugin-kit/motion";
@@ -72,11 +72,10 @@ import { usePadScale } from "@/touch-controls/padScale";
 import { clearOfTouchControls, TouchControls, useTouchControlsShown } from "@/touch-controls/TouchControls";
 import { Player } from "./Player";
 import { usePortraitLayout } from "./portraitLayout";
-import { SettingsScreen } from "./SettingsScreen";
 import { useBarsTone, useHiddenSystemBars } from "./system-bars/systemBars";
 import { closeToSquare, dualScreens, type Rect } from "./screens";
 import type { Frame } from "./screen";
-import { handheld, type System } from "./systems";
+import { handheld } from "./systems";
 
 const TOAST_MS = 3000;
 const UNSUPPORTED_DEVICE = "unsupported-device";
@@ -88,7 +87,6 @@ export function GameScreen({
   folder,
   game,
   games = noGames,
-  systems,
   resume,
   slot,
   cover,
@@ -98,10 +96,7 @@ export function GameScreen({
 }: {
   folder: string;
   game: Game;
-  /** The library, for the Transfer Pak. */
   games?: Game[];
-  /** The platform's systems, for Settings › Skins. */
-  systems?: readonly System[];
   resume: boolean;
   slot?: number;
   cover?: string;
@@ -112,14 +107,12 @@ export function GameScreen({
   const calibrations = useCalibrations();
   const [input] = useState(() => {
     const input = createInput(connectedGamepads, calibrations.current, game.system);
-    // The A that started the game from its page would otherwise reach the game.
     input.ignoreHeld();
     return input;
   });
   useHiddenSystemBars();
   const [error, setError] = useState<string>();
   const onBackGesture = useBackGesture();
-  const goBack = useGoBack();
   const { overlay, show } = useOverlay(input, onBackGesture);
   const fastForward = useFastForward(!overlay);
   const [awaitingSave, setAwaitingSave] = useState(false);
@@ -172,8 +165,7 @@ export function GameScreen({
   const [checking, setChecking] = useState(true);
   const [conflicts, setConflicts] = useState<Conflict[]>([]);
   const [resolved, setResolved] = useState(false);
-  const [syncNotice, setSyncNotice] = useToast();
-  const renderer = useRenderer();
+  const syncNotice = useToast();
   const [rendererNotice, setRendererNotice] = useToast();
   const transferPak = useTransferPak(tauriTransferPakHost, folder, game.path);
   const [run, setRun] = useState({ key: 0, resume });
@@ -259,13 +251,6 @@ export function GameScreen({
   const stateDone = (toast: StateMessage) => {
     if (toast.undoable) research.stateLoaded();
     setToast(toast);
-  };
-
-  const undoLoadState = async () => {
-    setToast(undefined);
-    const failed = await undoLoad(tauriStatesHost, folder, game.path);
-    if (!failed) research.stateLoaded();
-    setToast(failed);
   };
 
   const forwardTo = (to: Overlay) => () => navigate("forward", () => show(to));
@@ -417,7 +402,6 @@ export function GameScreen({
           </div>
         )}
       </div>
-      {/* The pause menu's modal dialog would take clicks from the pad setup and close on them. */}
       <PauseMenu
         open={overlay === "menu" && !settingUpPad && !lock.asking}
         input={input}
@@ -460,7 +444,6 @@ export function GameScreen({
         onSkin={() => void openSkinPicker()}
         research={research.status}
         onResearch={research.open}
-        onSettings={forwardTo("settings")}
         onQuit={onQuit}
       />
       {(overlay === "saveState" || overlay === "loadState") && (
@@ -529,20 +512,6 @@ export function GameScreen({
         </Screen>
       )}
       {research.host && <Research host={research.host} />}
-      {overlay === "settings" && (
-        <Screen>
-          <Cover input={input} onBack={goBack}>
-            <SettingsScreen system={game.system} systems={systems} onBack={backTo("menu")} onLicences={forwardTo("licences")} />
-          </Cover>
-        </Screen>
-      )}
-      {overlay === "licences" && (
-        <Screen>
-          <Cover input={input} onBack={backTo("settings")}>
-            <LicencesScreen onBack={backTo("settings")} />
-          </Cover>
-        </Screen>
-      )}
       {conflicts.length > 0 && (
         <ConflictSheet
           open={!resolved}
