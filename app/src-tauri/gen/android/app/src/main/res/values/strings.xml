@@ -1,6 +1,7 @@
+
 <resources>
-    <string name="app_name">"pkhemu"</string>
-    <string name="main_activity_title">"pkhemu"</string>
+    <string name="app_name">FiiFiiMon</string>
+    <string name="main_activity_title">FiiFiiMon</string>
     <string name="sync_channel">"Sync"</string>
     <string name="sync_notification">"Syncing your games"</string>
     <string name="sync_stop">"Stop"</string>
