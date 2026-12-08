@@ -16,7 +16,7 @@ pub async fn games_folder_make<R: Runtime>(app: AppHandle<R>) -> Result<Option<S
         .resolve_public_storage_initial_location(
             None,
             tauri_plugin_android_fs::PublicGeneralPurposeDir::Documents,
-            "pkhemu",
+            "FiiFiiMon",
             true,
         )
         .await
@@ -31,21 +31,27 @@ pub async fn games_folder_pick<R: Runtime>(app: AppHandle<R>) -> Result<Option<S
     picked.map(|uri| uri.to_json_string().map_err(error)).transpose()
 }
 
-// Opens at Documents/pkhemu when an earlier install left it there, but never makes it, since the player's old folder may be elsewhere.
-// Only a path can tell whether it's there before the player grants anything, though the plugin deprecates paths.
+// Prefer the new Documents/FiiFiiMon folder, while still finding Documents/pkhemu
+// for installations that used the previous folder name.
 #[tauri::command]
 pub async fn games_folder_find<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>, String> {
     use tauri_plugin_android_fs::PublicGeneralPurposeDir::Documents;
     let fs = app.android_fs_async();
+
     #[allow(deprecated)]
-    let left = fs
-        .public_storage()
-        .resolve_path(None, Documents)
-        .await
-        .is_ok_and(|documents| documents.join("pkhemu").is_dir());
+    let initial_folder = {
+        let documents = fs.public_storage().resolve_path(None, Documents).await.ok();
+
+        match documents {
+            Some(documents) if documents.join("FiiFiiMon").is_dir() => "FiiFiiMon",
+            Some(documents) if documents.join("pkhemu").is_dir() => "pkhemu",
+            _ => "",
+        }
+    };
+
     let picker = fs.picker();
     let initial = picker
-        .resolve_public_storage_initial_location(None, Documents, if left { "pkhemu" } else { "" }, false)
+        .resolve_public_storage_initial_location(None, Documents, initial_folder, false)
         .await
         .ok();
     let picked = picker.pick_dir(initial.as_ref(), true).await.map_err(error)?;
