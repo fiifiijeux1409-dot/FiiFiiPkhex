@@ -1,3 +1,4 @@
+
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { EngineProvider } from "@pkhex-everywhere/react";
@@ -99,7 +100,6 @@ function renderLibrary(
   const { engine } = fakeEngine();
   const onOpen = vi.fn<(game: Game, from?: OpenedFrom) => void>();
   const onPlay = vi.fn<(game: Game, start: Start, from: OpenedFrom) => void>();
-  const onSettings = vi.fn();
   const tree = (key: number) => (
     <EngineProvider engine={engine}>
       <GamesFolderProvider host={gamesFolder}>
@@ -110,7 +110,7 @@ function renderLibrary(
                 <ImportProvider host={importHost}>
                   <SyncDetailsProvider host={saveHost} folder="/games">
                     <PadNavigation input={createInput(pads)} />
-                    <LibraryScreen key={key} host={saveHost} folder="/games" systems={systems} onSettings={onSettings} />
+                    <LibraryScreen key={key} host={saveHost} folder="/games" systems={systems} />
                   </SyncDetailsProvider>
                 </ImportProvider>
               </LibraryProvider>
@@ -121,7 +121,7 @@ function renderLibrary(
     </EngineProvider>
   );
   const { rerender } = render(tree(0));
-  return { onOpen, onPlay, onSettings, host, remount: () => rerender(tree(1)) };
+  return { onOpen, onPlay, host, remount: () => rerender(tree(1)) };
 }
 
 const tileOf = (button: HTMLElement) => button.parentElement!;
@@ -204,14 +204,6 @@ it("has no refresh button in the header", async () => {
   await screen.findByRole("region");
 
   expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
-});
-
-it("opens settings from the header", async () => {
-  const { onSettings } = renderLibrary(["gb/Red.gb"]);
-
-  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-
-  expect(onSettings).toHaveBeenCalled();
 });
 
 it("launches a game with a gamepad alone", async () => {
@@ -501,7 +493,7 @@ it("doesn't warn in the header while offline", async () => {
 
 it("opens the sync details sheet from the header ring", async () => {
   const sync = signedIn();
-  const { onSettings } = renderLibrary(["gba/Emerald.gba"], { sync });
+  renderLibrary(["gba/Emerald.gba"], { sync });
   await screen.findByRole("button", { name: /Emerald/ });
 
   await act(async () => sync.report({ syncing: true }));
@@ -509,7 +501,6 @@ it("opens the sync details sheet from the header ring", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Syncing · 46%" }));
 
   expect(screen.getByRole("dialog", { name: "Sync" })).toBeTruthy();
-  expect(onSettings).not.toHaveBeenCalled();
 });
 
 it("shows a still Wi-Fi icon in the header while saves wait for Wi-Fi", async () => {
