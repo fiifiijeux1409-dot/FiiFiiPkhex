@@ -5,6 +5,7 @@ import type { Rect } from "@/screens";
 import type { Skin } from "@/skins";
 
 const APPLE_GREEN = "#B7CF48";
+const CYAN_LED = "#00E5F2";
 
 const round = (value: number) => +value.toFixed(2);
 
@@ -96,7 +97,14 @@ export function SkinPlastic({ skin, radius, windows }: { skin: Skin; radius: num
       ref={plastic}
       aria-hidden
       className="pointer-events-none absolute inset-0 -z-10 [mask-size:100%_100%]"
-      style={{ backgroundColor: APPLE_GREEN }}
+      style={{
+        backgroundColor: APPLE_GREEN,
+        filter: `
+          drop-shadow(0 0 2px ${CYAN_LED})
+          drop-shadow(0 0 7px ${CYAN_LED})
+          drop-shadow(0 0 15px #00E5F266)
+        `,
+      }}
     >
       <PlasticPhoto image={skin.image} />
     </div>
