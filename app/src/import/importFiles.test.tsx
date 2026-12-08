@@ -1,3 +1,4 @@
+
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BackProvider } from "@/back/back";
@@ -105,7 +106,7 @@ function renderImport(
             <LibraryProvider host={library} folder="/games" onOpen={() => {}} onPlay={() => {}}>
               <ImportProvider host={host}>
                 <PatchRomProvider host={patchHost}>
-                  <LibraryScreen host={saveHost} folder="/games" systems={systems} onSettings={() => {}} />
+                  <LibraryScreen host={saveHost} folder="/games" systems={systems} />
                 </PatchRomProvider>
               </ImportProvider>
             </LibraryProvider>
