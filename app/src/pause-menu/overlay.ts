@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import type { OnBackGesture } from "@/backGesture";
 import type { Input } from "@/input/input";
@@ -7,8 +8,6 @@ import { navigate } from "@/plugin-kit/motion";
 export type Overlay =
   | "menu"
   | "editor"
-  | "settings"
-  | "licences"
   | "saveState"
   | "loadState"
   | "cheats"
@@ -21,8 +20,6 @@ export type Overlay =
 
 const backFrom: Record<Exclude<Overlay, "editor">, Overlay | undefined> = {
   menu: undefined,
-  settings: "menu",
-  licences: "settings",
   saveState: "menu",
   loadState: "menu",
   cheats: "menu",
