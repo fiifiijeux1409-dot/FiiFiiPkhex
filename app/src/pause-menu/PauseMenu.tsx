@@ -1,5 +1,6 @@
+
 import type { ReactNode } from "react";
-import { ArrowLeftRight, FastForward as FastForwardIcon, FlaskConical, FolderOpen, Gamepad2, LogOut, Palette, Pencil, Play, RotateCcw, Save, ScanSearch, Settings, Shuffle, Trophy, Undo2, WandSparkles } from "lucide-react";
+import { ArrowLeftRight, FastForward as FastForwardIcon, FlaskConical, FolderOpen, Gamepad2, LogOut, Palette, Pencil, Play, RotateCcw, Save, ScanSearch, Shuffle, Trophy, Undo2, WandSparkles } from "lucide-react";
 import { MenuDialog, MenuEntry } from "@/components/MenuDialog";
 import type { FastForward } from "@/fast-forward/fastForward";
 import type { Input } from "@/input/input";
@@ -33,7 +34,6 @@ export function PauseMenu({
   onSkin,
   research,
   onResearch,
-  onSettings,
   onQuit,
 }: {
   open?: boolean;
@@ -44,15 +44,11 @@ export function PauseMenu({
   canLoadState: boolean;
   canUndoLoad: boolean;
   fastForward: FastForward;
-  /** Undefined hides the entry, for games with one screen. */
   onSwapScreens?(): void;
-  /** Undefined hides the switch, for games whose memory the app can't read. */
   pokemonInfo?: boolean;
   onTogglePokemonInfo(): void;
-  /** Undefined hides the switch, like `pokemonInfo`. */
   randomized?: boolean;
   onToggleRandomized(): void;
-  /** The game in the Transfer Pak. Undefined hides the entry, for games that don't use one. */
   transferPak?: string;
   onTransferPak?(): void;
   onResume(): void;
@@ -62,16 +58,12 @@ export function PauseMenu({
   onLoadState(): void;
   onUndoLoad(): void;
   onCheats(): void;
-  /** The tally, as in "34/72 · 410 pts". Undefined hides the entry, for games without a set or while signed out. */
   achievements?: string;
   onAchievements(): void;
-  /** The skin and look, as in "Classic grey · Moulded". Undefined hides the entry, as while the touch controls are off. */
   skin?: string;
   onSkin(): void;
-  /** Research's status, as in "Compare two saves". Undefined hides the entry, as on games whose save no layout reads. */
   research?: string;
   onResearch?(): void;
-  onSettings(): void;
   onQuit(): void;
 }) {
   return (
@@ -152,9 +144,6 @@ export function PauseMenu({
           </span>
         </MenuEntry>
       )}
-      <MenuEntry icon={<Settings />} onClick={onSettings}>
-        Settings
-      </MenuEntry>
       <MenuEntry icon={<LogOut />} onClick={onQuit}>
         Quit
       </MenuEntry>
