@@ -1,7 +1,7 @@
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { flushSync } from "react-dom";
 import { Toast, useToast } from "./components/Toast";
-import { useBack } from "./back/back";
 import { useFindAllBoxArt } from "./box-art/boxArt";
 import { CoffeeAsk } from "./coffee/coffee";
 import { sideloadBuild } from "./coffee/sideloadBuild";
@@ -19,12 +19,10 @@ import { connectedGamepads, createInput } from "./input/input";
 import { LibraryProvider, useLibrary, type LibraryHost, type LibraryState, type OpenedFrom } from "./library/library";
 import { LibraryScreen, tileName } from "./library/LibraryScreen";
 import type { Game } from "./library/scan";
-import { LicencesScreen } from "./licences/LicencesScreen";
 import { useHackBoxArt } from "./patch-rom/hackBoxArt";
 import { navigate, Screen as MotionScreen } from "./plugin-kit/motion";
 import { Welcome } from "./onboarding/Welcome";
 import { PadNavigation, reveal } from "./pad-navigation/PadNavigation";
-import { SettingsScreen } from "./SettingsScreen";
 import { hideSplash } from "./splash";
 import { useSystemBars } from "./system-bars/systemBars";
 import { syncingWrites, useSync } from "./sync/sync";
@@ -33,8 +31,6 @@ import { systems as allSystems, type System } from "./systems";
 
 type Screen =
   | { name: "library" }
-  | { name: "settings" }
-  | { name: "licences" }
   | { name: "game"; game: Game; start?: Start; cover?: string; tile?: string };
 
 function useLibraryGames() {
@@ -162,19 +158,12 @@ export function Home({
     navigate("play", () => setScreen({ name: "game", game, start, cover, tile }));
   };
   const showLibrary = () => setScreen({ name: "library" });
-  const showSettings = () => setScreen({ name: "settings" });
   const backToLibrary = () => navigate("back", showLibrary);
   const closeGame = () => {
     const tile = screen.name === "game" && screen.tile && backTile(screen.game, screen.tile);
     if (screen.name === "game" && tile && tile !== screen.tile) flushSync(() => setScreen({ ...screen, tile }));
     navigate("container", showLibrary);
   };
-  const backToSettings = () => navigate("back", showSettings);
-  const leaveForSettings = () => {
-    returnTo.current = { scroll: window.scrollY, focus: ["aria-label", "Settings"] };
-    navigate("forward", showSettings);
-  };
-  const showLicences = () => navigate("forward", () => setScreen({ name: "licences" }));
   const importFolder = async () => {
     try {
       const source = await importHost.pickFolder();
@@ -183,7 +172,6 @@ export function Home({
       setToast(String(reason));
     }
   };
-  useBack(screen.name === "settings" ? backToLibrary : screen.name === "licences" ? backToSettings : undefined);
 
   // Before the view transition snapshots the new screen, so the art it shares is on screen.
   // The document scrolls, so a screen would otherwise open at the last one's scroll position.
@@ -271,20 +259,9 @@ export function Home({
               host={syncedGamePageHost}
               folder={gamesFolder.folder}
               systems={systems}
-              onSettings={leaveForSettings}
               onOpenFolder={gamesFolder.openFolder}
               onImportFolder={() => void importFolder()}
             />
-          </MotionScreen>
-        )}
-        {screen.name === "settings" && (
-          <MotionScreen>
-            <SettingsScreen systems={systems} onBack={backToLibrary} onLicences={showLicences} />
-          </MotionScreen>
-        )}
-        {screen.name === "licences" && (
-          <MotionScreen>
-            <LicencesScreen onBack={backToSettings} />
           </MotionScreen>
         )}
         {screen.name === "game" && (
@@ -294,7 +271,6 @@ export function Home({
                 <LibraryGameScreen
                   folder={gamesFolder.folder}
                   game={screen.game}
-                  systems={systems}
                   resume={screen.start === "resume" || (typeof screen.start === "object" && screen.start.resume)}
                   slot={typeof screen.start === "object" ? screen.start.slot : undefined}
                   cover={screen.cover}
