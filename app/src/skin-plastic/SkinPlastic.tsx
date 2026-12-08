@@ -1,7 +1,10 @@
+
 import { useLayoutEffect, useRef } from "react";
 import type { Size } from "@/fit";
 import type { Rect } from "@/screens";
 import type { Skin } from "@/skins";
+
+const APPLE_GREEN = "#B7CF48";
 
 const round = (value: number) => +value.toFixed(2);
 
@@ -59,6 +62,15 @@ export function PlasticPhoto({ image }: { image: string }) {
           }}
         />
       ))}
+
+      {/* Recoloration de la coque uniquement : les reliefs et textures restent visibles. */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundColor: APPLE_GREEN,
+          mixBlendMode: "color",
+        }}
+      />
     </div>
   );
 }
@@ -84,7 +96,7 @@ export function SkinPlastic({ skin, radius, windows }: { skin: Skin; radius: num
       ref={plastic}
       aria-hidden
       className="pointer-events-none absolute inset-0 -z-10 [mask-size:100%_100%]"
-      style={{ backgroundColor: skin.base }}
+      style={{ backgroundColor: APPLE_GREEN }}
     >
       <PlasticPhoto image={skin.image} />
     </div>
