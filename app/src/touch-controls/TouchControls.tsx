@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FastForward as FastForwardIcon, Lock, Menu } from "lucide-react";
 import { cn } from "cn";
@@ -329,9 +328,13 @@ const scaled =
 const controlsBody =
   "flex touch-none items-end justify-between px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none landscape:pointer-events-none landscape:absolute landscape:inset-0 landscape:items-center landscape:opacity-70";
 
-function PauseMenuButton({ input }: { input: Input }) {
+function PauseMenuButton({ onEditSave }: { onEditSave?: () => void }) {
   return (
-    <ActionButton label="Menu (désactivé)" onPress={() => input.send("pauseMenu")} disabled>
+    <ActionButton
+      label="Modifier la sauvegarde"
+      onPress={() => onEditSave?.()}
+      disabled={!onEditSave}
+    >
       <Menu />
     </ActionButton>
   );
@@ -350,7 +353,14 @@ function ModeButtons({ hold, fastForward }: { hold: Hold; fastForward: FastForwa
   );
 }
 
-type ControlsProps = { input: Input; system: System; fastForward: FastForward; scale: number; lift: number };
+type ControlsProps = {
+  input: Input;
+  system: System;
+  fastForward: FastForward;
+  scale: number;
+  lift: number;
+  onEditSave?: () => void;
+};
 
 const bodyStyle = (scale: number, lift: number) =>
   ({ "--pad-scale": scale, ...(lift > 0 && { translate: `0 -${lift}px` }) }) as CSSProperties;
@@ -364,6 +374,7 @@ function AnalogControls({
   press,
   hold,
   l,
+  onEditSave,
   children,
 }: Omit<ControlsProps, "system" | "fastForward"> & { press: Press; hold: Hold; l: number; children: ReactNode }) {
   return (
@@ -372,7 +383,7 @@ function AnalogControls({
         <GameButton label="L" button={l} press={press} hold={hold} part="shoulder" className={analogShoulder} />
         <Stick input={input} />
         <Dpad press={press} hold={hold} className="size-24" />
-        <PauseMenuButton input={input} />
+        <PauseMenuButton onEditSave={onEditSave} />
       </Side>
       <div className="pointer-events-auto absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2">
         <GameButton label="Start" button={buttons.start} press={press} hold={hold} part="pill" className={small} />
@@ -382,7 +393,7 @@ function AnalogControls({
   );
 }
 
-function N64Controls({ input, fastForward, scale, lift }: ControlsProps) {
+function N64Controls({ input, fastForward, scale, lift, onEditSave }: ControlsProps) {
   const press = usePress(input);
   const hold = useHold(input);
   const face = "absolute rounded-full text-xl";
@@ -395,7 +406,7 @@ function N64Controls({ input, fastForward, scale, lift }: ControlsProps) {
   ] as const;
 
   return (
-    <AnalogControls input={input} scale={scale} lift={lift} press={press} hold={hold} l={buttons.l}>
+    <AnalogControls input={input} scale={scale} lift={lift} press={press} hold={hold} l={buttons.l} onEditSave={onEditSave}>
       <GameButton label="R" button={buttons.r} press={press} hold={hold} part="shoulder" className={analogShoulder} />
       <div className="relative h-28 w-36 landscape:h-24">
         <GameButton label="Z" button={n64Buttons.z} press={press} hold={hold} part="face" tint="z" className={cn(face, "top-0 right-1.5 size-11 text-base landscape:size-10")} />
@@ -416,13 +427,13 @@ function N64Controls({ input, fastForward, scale, lift }: ControlsProps) {
   );
 }
 
-function GcControls({ input, fastForward, scale, lift }: ControlsProps) {
+function GcControls({ input, fastForward, scale, lift, onEditSave }: ControlsProps) {
   const press = usePress(input);
   const hold = useHold(input);
   const face = "absolute rounded-full";
 
   return (
-    <AnalogControls input={input} scale={scale} lift={lift} press={press} hold={hold} l={gcButtons.l}>
+    <AnalogControls input={input} scale={scale} lift={lift} press={press} hold={hold} l={gcButtons.l} onEditSave={onEditSave}>
       <div className="relative flex items-center gap-2">
         <GameButton label="Z" button={gcButtons.z} press={press} hold={hold} part="face" tint="z" className="absolute right-2.5 bottom-full mb-2 h-8 w-16 rounded-full text-sm landscape:static landscape:mb-0 landscape:w-12" />
         <GameButton label="R" button={gcButtons.r} press={press} hold={hold} part="shoulder" className={analogShoulder} />
@@ -441,7 +452,7 @@ function GcControls({ input, fastForward, scale, lift }: ControlsProps) {
   );
 }
 
-function Controls({ input, system, fastForward, scale, lift }: ControlsProps) {
+function Controls({ input, system, fastForward, scale, lift, onEditSave }: ControlsProps) {
   const press = usePress(input);
   const hold = useHold(input);
   const faceShape = "size-16 rounded-full text-xl";
@@ -459,7 +470,7 @@ function Controls({ input, system, fastForward, scale, lift }: ControlsProps) {
         <Dpad press={press} hold={hold} className={circlePad ? "size-24" : undefined} />
         <div className="flex gap-2">
           <GameButton label="Select" button={buttons.select} press={press} hold={hold} part="pill" className={small} />
-          <PauseMenuButton input={input} />
+          <PauseMenuButton onEditSave={onEditSave} />
         </div>
       </Side>
       <Side className={side}>
@@ -497,15 +508,17 @@ export function TouchControls({
   system,
   fastForward,
   lift = 0,
+  onEditSave,
 }: {
   input: Input;
   system: System;
   fastForward: FastForward;
   lift?: number;
+  onEditSave?: () => void;
 }) {
   const scale = usePadScale();
   if (!useTouchControlsShown(input)) return null;
-  const props = { input, system, fastForward, scale, lift };
+  const props = { input, system, fastForward, scale, lift, onEditSave };
   return <SystemControls {...props} />;
 }
 
