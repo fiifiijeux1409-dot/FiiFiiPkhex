@@ -1,5 +1,6 @@
+
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Cloud, FilePlus, FolderOpen, FolderPlus, Play, Plus, Settings } from "lucide-react";
+import { Cloud, FilePlus, FolderOpen, FolderPlus, Play, Plus } from "lucide-react";
 import { cn } from "cn";
 import { UpdateToast } from "@/app-update/UpdateToast";
 import { AppIcon } from "@/components/AppIcon";
@@ -37,7 +38,6 @@ function useResumeScreenshot(game: Game) {
   const { resumeScreenshot, knownScreenshot } = useLibrary();
   const ref = useRef<HTMLButtonElement>(null);
   const [seen, setSeen] = useState(false);
-  // The last one read, so a tile the game page shrinks back into has its art when the view transition snapshots it.
   const [screenshot, setScreenshot] = useState(() => knownScreenshot(game.path));
 
   useEffect(() => {
@@ -115,7 +115,6 @@ function ContinueCard({ game, onChangeBoxArt }: { game: Game; onChangeBoxArt(gam
   const openPage = () => open(game, { tile: sharedArt, screenshot });
   const start = async () => {
     if (game.cloudOnly) return openPage();
-    // The label can be from the last visit, so a resume point written since isn't skipped.
     if ((await lastPlay(game.path)).resume) play(game, "resume", { tile: sharedArt, screenshot });
     else play(game, "new", { tile: sharedArt });
   };
@@ -215,7 +214,6 @@ function GameTile({
             className="absolute inset-0 -z-10 dot-grid mask-[linear-gradient(135deg,#000,transparent_62%)]"
           />
         )}
-        {/* Even without art, so a game page played for the first time has a tile to shrink into before the tile reads its new screen. */}
         <Shared name={sharedArt}>
           <div className="absolute inset-0 -z-10 overflow-hidden rounded-tile">
             {boxArt && <FadedBoxArt src={boxArt} className="p-2" />}
@@ -232,7 +230,6 @@ function GameTile({
           {game.name}
         </span>
       </button>
-      {/* A button can't hold the conflict badge's button, so the badges sit beside the tile and pass any other tap or long press on to it. */}
       <span className="absolute top-2 right-2 flex gap-1" onClick={() => ref.current?.click()} {...longPress}>
         <SyncBadge badge={badge} onResolve={() => onResolve(game)} />
         {game.cloudOnly && <CloudPill />}
@@ -341,14 +338,12 @@ export function LibraryScreen({
   host,
   folder,
   systems,
-  onSettings,
   onOpenFolder,
   onImportFolder,
 }: {
   host: ConflictSaveHost;
   folder: string;
   systems: readonly System[];
-  onSettings(): void;
   onOpenFolder?(): Promise<void>;
   onImportFolder?(): void;
 }) {
@@ -391,9 +386,6 @@ export function LibraryScreen({
             {onImportFolder && <DropdownMenuItem onSelect={onImportFolder}>Import folder</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="ghost" size="icon" aria-label="Settings" onClick={onSettings}>
-          <Settings />
-        </Button>
       </ScreenHeader>
       <main ref={ref} className="grid gap-8 p-4">
         {error && <p className="text-sm text-destructive">{error}</p>}
