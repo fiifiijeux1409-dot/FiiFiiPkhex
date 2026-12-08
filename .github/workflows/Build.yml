@@ -73,16 +73,18 @@ jobs:
 
       - name: Compiler l'application Android
         working-directory: app
-        run: npx tauri android build --apk --target aarch64
+        run: npx tauri android build --apk --debug --target aarch64
 
       - name: Préparer le fichier APK
         run: |
           APK="$(find app/src-tauri/gen/android/app/build/outputs/apk \
             -type f -name '*.apk' | head -n 1)"
+
           if [ -z "$APK" ]; then
             echo "Aucun APK trouvé."
             exit 1
           fi
+
           cp "$APK" FiiFiiMon-Android-arm64.apk
 
       - name: Publier l'APK
