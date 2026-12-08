@@ -171,7 +171,6 @@ export function GameScreen({
 
   useBarsTone(skinned ? skin.tone === "light" : undefined);
 
-  // Renderer du jeu
   const renderer = useRenderer();
 
   const [rates, setRates] = useState<Rates>();
@@ -195,7 +194,8 @@ export function GameScreen({
   const [conflicts, setConflicts] = useState<Conflict[]>([]);
   const [resolved, setResolved] = useState(false);
 
-  const syncNotice = useToast();
+  // Correction : useToast retourne un tableau contenant le message et son setter.
+  const [syncNotice, setSyncNotice] = useToast();
   const [rendererNotice, setRendererNotice] = useToast();
 
   const transferPak = useTransferPak(tauriTransferPakHost, folder, game.path);
@@ -303,7 +303,6 @@ export function GameScreen({
     setToast(toast);
   };
 
-  // Annuler le chargement d'un état
   const undoLoadState = async () => {
     const message = await undoLoad(tauriStatesHost, folder, game.path);
     if (message) stateDone(message);
