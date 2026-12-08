@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useEngine } from "@pkhex-everywhere/react";
 import { ArrowLeftRight, Code } from "lucide-react";
@@ -31,8 +32,6 @@ import { tauriMemoryNoticeHost } from "@/memory-notice/tauriHost";
 import { navigate, Screen } from "@/plugin-kit/motion";
 import { Cover } from "@/pause-menu/Cover";
 import { useOverlay, type Overlay } from "@/pause-menu/overlay";
-import { PauseMenu } from "@/pause-menu/PauseMenu";
-import { tauriPauseRequests } from "@/pause-menu/tauriHost";
 import { saveFormats, storedFormatId, useGameSettings } from "@/preferences/gameSettings";
 import { tauriGameSettingsHost } from "@/preferences/gameSettingsTauriHost";
 import { Research } from "@/research/Research";
@@ -47,7 +46,6 @@ import { AchievementSheet } from "@/retro-achievements/AchievementSheet";
 import { AchievementsScreen } from "@/retro-achievements/AchievementsScreen";
 import { useHardcoreLaunch, useHardcoreLock } from "@/retro-achievements/hardcore";
 import { useRetroAchievements, type Unlock } from "@/retro-achievements/retroAchievements";
-import { tallyText } from "@/retro-achievements/tally";
 import { UnlockNotifications } from "@/retro-achievements/UnlockNotifications";
 import { usePlayingAchievements } from "@/retro-achievements/useAchievements";
 import { StateToast } from "@/save-states/StateToast";
@@ -61,11 +59,10 @@ import { pausedFrame } from "@/skin-picker/previewFrame";
 import { SkinPicker } from "@/skin-picker/SkinPicker";
 import { tauriPreviewFrameHost } from "@/skin-picker/tauriHost";
 import { SkinPlastic } from "@/skin-plastic/SkinPlastic";
-import { chosenSkin, skinLine, wallColour } from "@/skins";
+import { chosenSkin, wallColour } from "@/skins";
 import { useSync, type Conflict } from "@/sync/sync";
 import { tauriTransferPakHost } from "@/transfer-pak/tauriHost";
 import { TransferPakScreen } from "@/transfer-pak/TransferPak";
-import { cartName, useTransferPak } from "@/transfer-pak/setting";
 import { controlsLift } from "@/touch-controls/controlsLift";
 import { usePadScale } from "@/touch-controls/padScale";
 import { clearOfTouchControls, TouchControls, useTouchControlsShown } from "@/touch-controls/TouchControls";
@@ -78,605 +75,546 @@ import { handheld } from "./systems";
 
 const TOAST_MS = 3000;
 const UNSUPPORTED_DEVICE = "unsupported-device";
-const NATIVE_FAILED = "Native renderer failed, so the game uses Compatible";
+const NATIVE_FAILED = "Le moteur natif a échoué. Le jeu utilise le moteur compatible.";
 const noGames: Game[] = [];
 const skinInk = { light: "text-[#1c1b22]", dark: "text-white" };
 
 export function GameScreen({
-folder,
-game,
-games = noGames,
-resume,
-slot,
-cover,
-dismissedPads,
-onQuit,
-onUnsupported,
+  folder,
+  game,
+  games = noGames,
+  resume,
+  slot,
+  cover,
+  dismissedPads,
+  onQuit,
+  onUnsupported,
 }: {
-folder: string;
-game: Game;
-games?: Game[];
-resume: boolean;
-slot?: number;
-cover?: string;
-dismissedPads: Set<string>;
-onQuit(): void;
-onUnsupported(): void;
+  folder: string;
+  game: Game;
+  games?: Game[];
+  resume: boolean;
+  slot?: number;
+  cover?: string;
+  dismissedPads: Set<string>;
+  onQuit(): void;
+  onUnsupported(): void;
 }) {
-const calibrations = useCalibrations();
-const [input] = useState(() => {
-const input = createInput(connectedGamepads, calibrations.current, game.system);
-input.ignoreHeld();
-return input;
-});
+  const calibrations = useCalibrations();
+  const [input] = useState(() => {
+    const input = createInput(connectedGamepads, calibrations.current, game.system);
+    input.ignoreHeld();
+    return input;
+  });
 
-useHiddenSystemBars();
+  useHiddenSystemBars();
 
-const [error, setError] = useState<string>();
-const onBackGesture = useBackGesture();
-const { overlay, show } = useOverlay(input, onBackGesture);
-const fastForward = useFastForward(!overlay);
-const [awaitingSave, setAwaitingSave] = useState(false);
+  const [error, setError] = useState<string>();
+  const onBackGesture = useBackGesture();
+  const { overlay, show } = useOverlay(input, onBackGesture);
+  const fastForward = useFastForward(!overlay);
+  const [awaitingSave, setAwaitingSave] = useState(false);
 
-const screens = dualScreens[game.system];
-const dual = !!screens;
-const [swapped, setSwapped] = useState(false);
-const swapScreens = () => setSwapped((swapped) => !swapped);
-const [stacked, setStacked] = useState(false);
+  const screens = dualScreens[game.system];
+  const dual = !!screens;
+  const [swapped, setSwapped] = useState(false);
+  const swapScreens = () => setSwapped((swapped) => !swapped);
+  const [stacked, setStacked] = useState(false);
 
-const touchControls = useTouchControlsShown(input);
-useSavesWritten(tauriSaveHost, awaitingSave, () => show("editor"));
+  const touchControls = useTouchControlsShown(input);
+  useSavesWritten(tauriSaveHost, awaitingSave, () => show("editor"));
 
-const undo = useUndo(tauriSaveHost);
-const editorHost = useMemo(
-() => ({
-...undo.host,
-formatId: () => storedFormatId(saveFormats(tauriGameSettingsHost), game.path),
-}),
-[undo.host, game.path],
-);
+  const undo = useUndo(tauriSaveHost);
+  const editorHost = useMemo(
+    () => ({
+      ...undo.host,
+      formatId: () => storedFormatId(saveFormats(tauriGameSettingsHost), game.path),
+    }),
+    [undo.host, game.path],
+  );
 
-const states = useStates(tauriStatesHost, folder, game.path, overlay === "menu");
-const [toast, setToast] = useState<StateMessage>();
+  const states = useStates(tauriStatesHost, folder, game.path, false);
+  const [toast, setToast] = useState<StateMessage>();
 
-const {
-showFps,
-gameClockOffset,
-gameCubeResolution,
-skins,
-touchControls: touchControlsOn,
-} = usePreferences().preferences;
+  const {
+    showFps,
+    gameClockOffset,
+    gameCubeResolution,
+    skins,
+  } = usePreferences().preferences;
 
-const display = handheld[game.system];
-const portrait = usePortraitLayout(game.system);
-const square = useMediaQuery(closeToSquare);
-const skinChoice = skins[game.system];
-const plus = usePlus().status?.state;
-const skin = chosenSkin(game.system, skinChoice, plus);
-const skinned = !!display && portrait;
-const header = portrait || !touchControls || !!error;
-const [windows, setWindows] = useState<Rect[]>();
+  const display = handheld[game.system];
+  const portrait = usePortraitLayout(game.system);
+  const square = useMediaQuery(closeToSquare);
+  const skinChoice = skins[game.system];
+  const plus = usePlus().status?.state;
+  const skin = chosenSkin(game.system, skinChoice, plus);
+  const skinned = !!display && portrait;
+  const header = portrait || !touchControls || !!error;
+  const [windows, setWindows] = useState<Rect[]>();
 
-const skinVariables = useMemo(
-() =>
-skinned
-? ({
-...lookVariables(skin, skinChoice.look),
-"--skin-screen-radius": "${display.radiusDp}px",
-} as CSSProperties)
-: undefined,
-[skinned, skin, skinChoice.look, display],
-);
+  const skinVariables = useMemo(
+    () =>
+      skinned
+        ? ({
+            ...lookVariables(skin, skinChoice.look),
+            "--skin-screen-radius": `${display.radiusDp}px`,
+          } as CSSProperties)
+        : undefined,
+    [skinned, skin, skinChoice.look, display],
+  );
 
-useBarsTone(skinned ? skin.tone === "light" : undefined);
+  useBarsTone(skinned ? skin.tone === "light" : undefined);
 
-const renderer = useRenderer();
+  const renderer = useRenderer();
 
-const [rates, setRates] = useState<Rates>();
-const { lab, values: experiments } = useExperiments();
-const [settingUpPad, setSettingUpPad] = useState(false);
-const [running, setRunning] = useState(false);
+  const [rates, setRates] = useState<Rates>();
+  const { lab, values: experiments } = useExperiments();
+  const [running, setRunning] = useState(false);
 
-const memory = useGameMemory(game.system, running, tauriReadMemory);
-const gameSettings = useGameSettings(tauriGameSettingsHost, game.path);
-const readable = memory && memory !== "unsupported" ? memory : undefined;
-const settings = readable ? gameSettings.settings : undefined;
-const pokemonInfoOn = settings?.pokemonInfo;
-const infoMemory = pokemonInfoOn ? readable : undefined;
-const randomized = !!settings?.randomized;
+  const memory = useGameMemory(game.system, running, tauriReadMemory);
+  const gameSettings = useGameSettings(tauriGameSettingsHost, game.path);
+  const readable = memory && memory !== "unsupported" ? memory : undefined;
+  const settings = readable ? gameSettings.settings : undefined;
+  const pokemonInfoOn = settings?.pokemonInfo;
+  const infoMemory = pokemonInfoOn ? readable : undefined;
+  const randomized = !!settings?.randomized;
 
-const wide = useWideScreen();
-const playing = running && !overlay;
+  const wide = useWideScreen();
+  const playing = running && !overlay;
 
-const { beforeOpen, conflictHost } = useSync();
-const [checking, setChecking] = useState(true);
-const [conflicts, setConflicts] = useState<Conflict[]>([]);
-const [resolved, setResolved] = useState(false);
+  const { beforeOpen, conflictHost } = useSync();
+  const [checking, setChecking] = useState(true);
+  const [conflicts, setConflicts] = useState<Conflict[]>([]);
+  const [resolved, setResolved] = useState(false);
 
-const [syncNotice, setSyncNotice] = useToast();
-const [rendererNotice, setRendererNotice] = useToast();
+  const [syncNotice, setSyncNotice] = useToast();
+  const [rendererNotice, setRendererNotice] = useToast();
 
-const transferPak = useTransferPak(tauriTransferPakHost, folder, game.path);
-const [run, setRun] = useState({ key: 0, resume });
-const [pausedShot, setPausedShot] = useState<Frame>();
-const [screenWidth, setScreenWidth] = useState<number>();
-const [spare, setSpare] = useState(0);
+  const transferPak = useTransferPak(tauriTransferPakHost, folder, game.path);
+  const [run, setRun] = useState({ key: 0, resume });
+  const [pausedShot, setPausedShot] = useState<Frame>();
+  const [screenWidth, setScreenWidth] = useState<number>();
+  const [spare, setSpare] = useState(0);
 
-const padScale = usePadScale();
-const achievements = usePlayingAchievements(running, overlay);
-const [tapped, setTapped] = useState<Unlock>();
-const tappedAchievement = tapped && achievements?.find((achievement) => achievement.id === tapped.id);
+  const padScale = usePadScale();
+  const achievements = usePlayingAchievements(running, overlay);
+  const [tapped, setTapped] = useState<Unlock>();
+  const tappedAchievement = tapped && achievements?.find((achievement) => achievement.id === tapped.id);
 
-const engine = useEngine();
-const { playingHardcore } = useRetroAchievements();
-const lock = useHardcoreLock(input);
+  const engine = useEngine();
+  const { playingHardcore } = useRetroAchievements();
+  const lock = useHardcoreLock(input);
 
-const [researchNotice, setResearchNotice] = useToast();
-const research = useResearchHost({
-folder,
-game,
-on: experiments.research === "on",
-running,
-build: readable?.build,
-input,
-overlay,
-show,
-notify: setResearchNotice,
-});
+  const [researchNotice, setResearchNotice] = useToast();
+  const research = useResearchHost({
+    folder,
+    game,
+    on: experiments.research === "on",
+    running,
+    build: readable?.build,
+    input,
+    overlay,
+    show,
+    notify: setResearchNotice,
+  });
 
-useEffect(() => {
-let current = true;
+  useEffect(() => {
+    let current = true;
 
-void beforeOpen(folder, game.path).then(({ checked, conflicts }) => {
-  if (!current) return;
+    void beforeOpen(folder, game.path).then(({ checked, conflicts }) => {
+      if (!current) return;
 
-  setConflicts(conflicts);
-  setChecking(false);
+      setConflicts(conflicts);
+      setChecking(false);
 
-  if (!checked) {
-    setSyncNotice("Couldn't check your other devices for changes");
-  }
-});
+      if (!checked) {
+        setSyncNotice("Impossible de vérifier les modifications sur vos autres appareils");
+      }
+    });
 
-return () => {
-  current = false;
-};
+    return () => {
+      current = false;
+    };
+  }, [beforeOpen, folder, game.path, setSyncNotice]);
 
-}, [beforeOpen, folder, game.path, setSyncNotice]);
+  const conflicted = conflicts.length > 0 && !resolved;
 
-const conflicted = conflicts.length > 0 && !resolved;
+  const memoryNotice = useMemoryNotice({
+    host: tauriMemoryNoticeHost,
+    system: game.system,
+    ready: !checking && !conflicted,
+    input,
+    onQuit,
+  });
 
-const memoryNotice = useMemoryNotice({
-host: tauriMemoryNoticeHost,
-system: game.system,
-ready: !checking && !conflicted,
-input,
-onQuit,
-});
+  const { launch, dialog: launchDialog } = useHardcoreLaunch({
+    folder,
+    path: game.path,
+    resume,
+    slot,
+    ready: !checking && !conflicted && memoryNotice.settled,
+    readTrainer: () => savedTrainer(engine, tauriGamePageHost, folder, game.path),
+    input,
+    onQuit,
+  });
 
-const { launch, dialog: launchDialog } = useHardcoreLaunch({
-folder,
-path: game.path,
-resume,
-slot,
-ready: !checking && !conflicted && memoryNotice.settled,
-readTrainer: () => savedTrainer(engine, tauriGamePageHost, folder, game.path),
-input,
-onQuit,
-});
+  useEffect(() => {
+    if (conflicted) return onBackGesture(onQuit);
+  }, [conflicted, onBackGesture, onQuit]);
 
-useEffect(() => {
-if (conflicted) return onBackGesture(onQuit);
-}, [conflicted, onBackGesture, onQuit]);
+  useEffect(() => {
+    if (!toast) return;
 
-useEffect(() => {
-if (!toast) return;
+    const timer = setTimeout(() => setToast(undefined), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
-const timer = setTimeout(() => setToast(undefined), TOAST_MS);
-return () => clearTimeout(timer);
+  useEffect(() => {
+    if (overlay === "editor") setAwaitingSave(false);
+  }, [overlay]);
 
-}, [toast]);
+  useEffect(() => {
+    if (!showFps || overlay) setRates(undefined);
+  }, [showFps, overlay]);
 
-useEffect(
-() => tauriPauseRequests(() => show((overlay) => overlay ?? "menu")),
-[show],
-);
+  const onGameStarted = async () => {
+    setRunning(true);
 
-useEffect(() => {
-if (overlay === "editor") setAwaitingSave(false);
-}, [overlay]);
+    if (launch?.slot !== undefined && run.key === 0) {
+      stateDone(await loadSlot(tauriStatesHost, folder, game.path, launch.slot));
+    }
+  };
 
-useEffect(() => {
-if (!showFps || overlay) setRates(undefined);
-}, [showFps, overlay]);
+  const stateDone = (toast: StateMessage) => {
+    if (toast.undoable) research.stateLoaded();
+    setToast(toast);
+  };
 
-const onGameStarted = async () => {
-setRunning(true);
+  const undoLoadState = async () => {
+    const message = await undoLoad(tauriStatesHost, folder, game.path);
+    if (message) stateDone(message);
+  };
 
-if (launch?.slot !== undefined && run.key === 0) {
-  stateDone(await loadSlot(tauriStatesHost, folder, game.path, launch.slot));
-}
+  const forwardTo = (to: Overlay) => () => navigate("forward", () => show(to));
+  const backToGame = () => navigate("back", () => show(undefined));
 
-};
+  const restart = async (cart: string | null) => {
+    try {
+      await transferPak.choose(cart);
+    } catch (error) {
+      console.error(error);
+      return;
+    }
 
-const stateDone = (toast: StateMessage) => {
-if (toast.undoable) research.stateLoaded();
-setToast(toast);
-};
+    setRunning(false);
+    setRun((run) => ({ key: run.key + 1, resume: false }));
+    show(undefined);
+  };
 
-const undoLoadState = async () => {
-const message = await undoLoad(tauriStatesHost, folder, game.path);
-if (message) stateDone(message);
-};
+  const openSkinPicker = async () => {
+    setPausedShot(await pausedFrame(tauriPreviewFrameHost).catch(() => undefined));
+    navigate("forward", () => show("skin"));
+  };
 
-const forwardTo = (to: Overlay) => () => navigate("forward", () => show(to));
-const backTo = (to: Overlay) => () => navigate("back", () => show(to));
+  const saveFirst = () => {
+    setAwaitingSave(true);
+    show(undefined);
+  };
 
-const restart = async (cart: string | null) => {
-try {
-await transferPak.choose(cart);
-} catch (error) {
-console.error(error);
-return;
-}
+  return (
+    <div
+      className="relative isolate flex h-screen flex-col"
+      data-skin={skinned || undefined}
+      style={skinVariables}
+    >
+      {skinned && <SkinPlastic skin={skin} radius={display.radiusDp} windows={windows} />}
 
-setRunning(false);
-setRun((run) => ({ key: run.key + 1, resume: false }));
-show(undefined);
-
-};
-
-const openSkinPicker = async () => {
-setPausedShot(await pausedFrame(tauriPreviewFrameHost).catch(() => undefined));
-navigate("forward", () => show((overlay) => (overlay === "menu" ? "skin" : overlay)));
-};
-
-const saveFirst = () => {
-setAwaitingSave(true);
-show(undefined);
-};
-
-return (
-<div
-className="relative isolate flex h-screen flex-col"
-data-skin={skinned || undefined}
-style={skinVariables}
->
-{skinned && <SkinPlastic skin={skin} radius={display.radiusDp} windows={windows} />}
-
-  <div className="contents" data-no-back-swipe>
-    {header && (
-      <ScreenHeader
-        title={game.name}
-        onBack={onQuit}
-        className={cn(
-          skinned && [
-            "border-transparent bg-transparent backdrop-blur-none",
-            skinInk[skin.tone],
-          ],
-        )}
-      >
-        {dual && (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Swap screens"
-            onClick={swapScreens}
-          >
-            <ArrowLeftRight className={cn(stacked && "rotate-90")} />
-          </Button>
-        )}
-
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label="Cheat - Action Replay"
-          onClick={lock.guard("cheats", forwardTo("cheats"))}
-          className="gap-1.5 px-3 font-semibold"
-        >
-          <Code className="size-4" />
-          CHEAT
-        </Button>
-      </ScreenHeader>
-    )}
-
-    {error ? (
-      <main className="p-4 text-sm text-destructive">{error}</main>
-    ) : (
-      <div className="flex min-h-0 flex-1" data-landscape={!portrait || undefined}>
-        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-          <Player
-            key={run.key}
-            folder={folder}
-            path={game.path}
-            resume={run.resume && (launch?.resume ?? true)}
-            hardcore={playingHardcore}
-            speed={fastForward.speed}
-            input={input}
-            paused={!!overlay || lock.asking}
-            screens={screens}
-            display={display}
-            wall={skinned ? wallColour(skin, skinChoice.look) : undefined}
-            swapped={swapped}
-            clockOffset={offsetSeconds(gameClockOffset)}
-            resolution={game.system === "gc" ? gameCubeResolution : undefined}
-            renderer={renderer.renderer}
-            onNativeFailed={() =>
-              renderer.reportNativeFailure() && setRendererNotice(NATIVE_FAILED)
-            }
-            onStacked={setStacked}
-            onScreenWidth={setScreenWidth}
-            onSpare={setSpare}
-            onWindows={setWindows}
-            onStarted={onGameStarted}
-            onFps={showFps ? setRates : undefined}
-            onError={(message) =>
-              message === UNSUPPORTED_DEVICE ? onUnsupported() : setError(message)
-            }
-            cover={cover}
-            holdMessage={
-              conflicted ? "" : checking ? "Checking your other devices…" : launch ? undefined : ""
-            }
+      <div className="contents" data-no-back-swipe>
+        {header && (
+          <ScreenHeader
+            title={game.name}
+            onBack={onQuit}
             className={cn(
-              touchControls ? "landscape:pb-safe" : "pb-safe",
-              skinned && ["items-start px-6 pt-6", dual ? "pb-6" : "pb-14"],
+              skinned && [
+                "border-transparent bg-transparent backdrop-blur-none",
+                skinInk[skin.tone],
+              ],
             )}
-            portrait={portrait}
-            clearance={
-              touchControls && (dual || square)
-                ? clearOfTouchControls(stacked || square ? "both" : swapped ? "left" : "right")
-                : undefined
-            }
-            corner={<AchievementIndicators skin={skin} paused={!!overlay} />}
           >
-            {skinned && !dual && (
-              <span
-                aria-hidden
-                className="absolute top-full left-0.5 mt-6 font-pixel text-[17px] font-semibold tracking-[0.04em] text-(--skin-wordmark)"
+            {dual && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Permuter les écrans"
+                onClick={swapScreens}
               >
-                FiiFiiMon
-              </span>
+                <ArrowLeftRight className={cn(stacked && "rotate-90")} />
+              </Button>
             )}
-          </Player>
 
-          <TouchControls
-            input={input}
-            system={game.system}
-            fastForward={fastForward}
-            lift={skinned ? controlsLift(spare, padScale) : 0}
-            onEditSave={lock.guard("editSave", forwardTo("editor"))}
-          />
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label="Triches - Action Replay"
+              onClick={lock.guard("cheats", forwardTo("cheats"))}
+              className="gap-1.5 px-3 font-semibold"
+            >
+              <Code className="size-4" />
+              CHEAT
+            </Button>
+          </ScreenHeader>
+        )}
 
-          {rates && (
-            <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-overlay/70 px-2 py-0.5 text-xs text-white tabular-nums">
-              {rates.fps} FPS{lab === "all" && ` · ${rates.drawn} drawn`} · {rates.skipped} skipped · {rates.repeated} repeated
-            </p>
-          )}
-
-          <div className="pointer-events-none absolute inset-x-0 top-3 flex flex-col items-center gap-2">
-            <UnlockNotifications
-              skin={skin}
-              paused={!!overlay}
-              screenWidth={screenWidth}
-              onOpen={(shown) => {
-                if (shown.kind !== "unlock") {
-                  return achievements && forwardTo("achievements")();
+        {error ? (
+          <main className="p-4 text-sm text-destructive">{error}</main>
+        ) : (
+          <div className="flex min-h-0 flex-1" data-landscape={!portrait || undefined}>
+            <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              <Player
+                key={run.key}
+                folder={folder}
+                path={game.path}
+                resume={run.resume && (launch?.resume ?? true)}
+                hardcore={playingHardcore}
+                speed={fastForward.speed}
+                input={input}
+                paused={!!overlay || lock.asking}
+                screens={screens}
+                display={display}
+                wall={skinned ? wallColour(skin, skinChoice.look) : undefined}
+                swapped={swapped}
+                clockOffset={offsetSeconds(gameClockOffset)}
+                resolution={game.system === "gc" ? gameCubeResolution : undefined}
+                renderer={renderer.renderer}
+                onNativeFailed={() =>
+                  renderer.reportNativeFailure() && setRendererNotice(NATIVE_FAILED)
                 }
-
-                if (!achievements?.some((achievement) => achievement.id === shown.unlock.id)) {
-                  return;
+                onStacked={setStacked}
+                onScreenWidth={setScreenWidth}
+                onSpare={setSpare}
+                onWindows={setWindows}
+                onStarted={onGameStarted}
+                onFps={showFps ? setRates : undefined}
+                onError={(message) =>
+                  message === UNSUPPORTED_DEVICE ? onUnsupported() : setError(message)
                 }
+                cover={cover}
+                holdMessage={
+                  conflicted ? "" : checking ? "Vérification de vos autres appareils…" : launch ? undefined : ""
+                }
+                className={cn(
+                  touchControls ? "landscape:pb-safe" : "pb-safe",
+                  skinned && ["items-start px-6 pt-6", dual ? "pb-6" : "pb-14"],
+                )}
+                portrait={portrait}
+                clearance={
+                  touchControls && (dual || square)
+                    ? clearOfTouchControls(stacked || square ? "both" : swapped ? "left" : "right")
+                    : undefined
+                }
+                corner={<AchievementIndicators skin={skin} paused={!!overlay} />}
+              >
+                {skinned && !dual && (
+                  <span
+                    aria-hidden
+                    className="absolute top-full left-0.5 mt-6 font-pixel text-[17px] font-semibold tracking-[0.04em] text-(--skin-wordmark)"
+                  >
+                    FiiFiiMon
+                  </span>
+                )}
+              </Player>
 
-                setTapped(shown.unlock);
-                show("achievement");
-              }}
-            />
+              <TouchControls
+                input={input}
+                system={game.system}
+                fastForward={fastForward}
+                lift={skinned ? controlsLift(spare, padScale) : 0}
+                onEditSave={lock.guard("editSave", forwardTo("editor"))}
+              />
 
-            <Toast inline>{awaitingSave && "Save in game to open the editor"}</Toast>
-            <Toast inline>{syncNotice}</Toast>
-            <Toast inline>{rendererNotice}</Toast>
-            <Toast inline>{researchNotice}</Toast>
+              {rates && (
+                <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-overlay/70 px-2 py-0.5 text-xs text-white tabular-nums">
+                  {rates.fps} FPS{lab === "all" && ` · ${rates.drawn} dessinées`} · {rates.skipped} ignorées · {rates.repeated} répétées
+                </p>
+              )}
 
-            <UndoToast onUndo={lock.guard("undoEdit", () => void undo.undo())}>
-              {undo.undoable && "Save edited"}
-            </UndoToast>
+              <div className="pointer-events-none absolute inset-x-0 top-3 flex flex-col items-center gap-2">
+                <UnlockNotifications
+                  skin={skin}
+                  paused={!!overlay}
+                  screenWidth={screenWidth}
+                  onOpen={(shown) => {
+                    if (shown.kind !== "unlock") {
+                      return achievements && forwardTo("achievements")();
+                    }
 
-            <StateToast
-              toast={toast}
-              onUndo={lock.guard("undoLoad", () => void undoLoadState())}
-            />
+                    if (!achievements?.some((achievement) => achievement.id === shown.unlock.id)) {
+                      return;
+                    }
 
-            <CoreMessageToast messages={tauriCoreMessages} />
+                    setTapped(shown.unlock);
+                    show("achievement");
+                  }}
+                />
 
-            {infoMemory && !wide && (
-              <OpponentPill
+                <Toast inline>{awaitingSave && "Sauvegardez dans le jeu pour ouvrir l'éditeur"}</Toast>
+                <Toast inline>{syncNotice}</Toast>
+                <Toast inline>{rendererNotice}</Toast>
+                <Toast inline>{researchNotice}</Toast>
+
+                <UndoToast onUndo={lock.guard("undoEdit", () => void undo.undo())}>
+                  {undo.undoable && "Modification sauvegardée"}
+                </UndoToast>
+
+                <StateToast
+                  toast={toast}
+                  onUndo={lock.guard("undoLoad", () => void undoLoadState())}
+                />
+
+                <CoreMessageToast messages={tauriCoreMessages} />
+
+                {infoMemory && !wide && (
+                  <OpponentPill
+                    memory={infoMemory}
+                    formatId={settings?.formatId}
+                    active={playing}
+                    randomized={randomized}
+                    open={overlay === "pokemonInfo"}
+                    input={input}
+                    onOpen={() => show("pokemonInfo")}
+                    onClose={() => show(undefined)}
+                  />
+                )}
+              </div>
+            </div>
+
+            {infoMemory && wide && (
+              <PokemonInfoPanel
                 memory={infoMemory}
                 formatId={settings?.formatId}
                 active={playing}
                 randomized={randomized}
-                open={overlay === "pokemonInfo"}
-                input={input}
-                onOpen={() => show("pokemonInfo")}
-                onClose={() => show(undefined)}
               />
             )}
           </div>
-        </div>
-
-        {infoMemory && wide && (
-          <PokemonInfoPanel
-            memory={infoMemory}
-            formatId={settings?.formatId}
-            active={playing}
-            randomized={randomized}
-          />
         )}
       </div>
-    )}
-  </div>
 
-  <PauseMenu
-    open={overlay === "menu" && !settingUpPad && !lock.asking}
-    input={input}
-    canEdit={!error}
-    canUndo={undo.undoable && !error}
-    canSaveState={!error}
-    canLoadState={states.hasStates && !error}
-    canUndoLoad={states.canUndoLoad && !error}
-    fastForward={fastForward}
-    onSwapScreens={
-      dual
-        ? () => {
-            swapScreens();
-            show(undefined);
-          }
-        : undefined
-    }
-    pokemonInfo={pokemonInfoOn}
-    onTogglePokemonInfo={() => void gameSettings.change({ pokemonInfo: !pokemonInfoOn })}
-    randomized={settings?.randomized}
-    onToggleRandomized={() => void gameSettings.change({ randomized: !settings?.randomized })}
-    transferPak={transferPak.pak ? cartName(transferPak.pak.game) : undefined}
-    onTransferPak={forwardTo("transferPak")}
-    onResume={() => show(undefined)}
-    onEditSave={lock.guard("editSave", forwardTo("editor"))}
-    onUndo={lock.guard("undoEdit", () => {
-      void undo.undo();
-      show(undefined);
-    })}
-    onSaveState={forwardTo("saveState")}
-    onLoadState={lock.guard("loadState", forwardTo("loadState"))}
-    onUndoLoad={lock.guard("undoLoad", () => {
-      void undoLoadState();
-      show(undefined);
-    })}
-    onCheats={lock.guard("cheats", forwardTo("cheats"))}
-    achievements={achievements ? tallyText(achievements) : undefined}
-    onAchievements={forwardTo("achievements")}
-    skin={touchControlsOn ? skinLine(skin, skinChoice.look) : undefined}
-    onSkin={() => void openSkinPicker()}
-    research={research.status}
-    onResearch={research.open}
-    onQuit={onQuit}
-  />
+      {(overlay === "saveState" || overlay === "loadState") && (
+        <Screen key={overlay}>
+          <StatesScreen
+            mode={overlay === "saveState" ? "save" : "load"}
+            host={tauriStatesHost}
+            folder={folder}
+            path={game.path}
+            input={input}
+            onDone={(toast) => {
+              stateDone(toast);
+              show(undefined);
+            }}
+            onBack={backToGame}
+          />
+        </Screen>
+      )}
 
-  {(overlay === "saveState" || overlay === "loadState") && (
-    <Screen key={overlay}>
-      <StatesScreen
-        mode={overlay === "saveState" ? "save" : "load"}
-        host={tauriStatesHost}
-        folder={folder}
-        path={game.path}
-        input={input}
-        onDone={(toast) => {
-          stateDone(toast);
-          show(undefined);
-        }}
-        onBack={backTo("menu")}
-      />
-    </Screen>
-  )}
+      {overlay === "cheats" && (
+        <Screen>
+          <CheatsScreen
+            host={tauriCheatsHost}
+            folder={folder}
+            path={game.path}
+            system={game.system}
+            input={input}
+            onBack={backToGame}
+          />
+        </Screen>
+      )}
 
-  {overlay === "cheats" && (
-    <Screen>
-      <CheatsScreen
-        host={tauriCheatsHost}
-        folder={folder}
-        path={game.path}
-        system={game.system}
-        input={input}
-        onBack={backTo("menu")}
-      />
-    </Screen>
-  )}
+      {overlay === "achievements" && achievements && (
+        <Screen>
+          <AchievementsScreen
+            achievements={achievements}
+            input={input}
+            onBack={backToGame}
+            onResume={() => show(undefined)}
+          />
+        </Screen>
+      )}
 
-  {overlay === "achievements" && achievements && (
-    <Screen>
-      <AchievementsScreen
-        achievements={achievements}
-        input={input}
-        onBack={backTo("menu")}
-        onResume={() => show(undefined)}
-      />
-    </Screen>
-  )}
-
-  {tappedAchievement && (
-    <AchievementSheet
-      achievement={tappedAchievement}
-      open={overlay === "achievement"}
-      input={input}
-      onAll={forwardTo("achievements")}
-      onResume={() => show(undefined)}
-      onClose={() => show(undefined)}
-    />
-  )}
-
-  {overlay === "transferPak" && transferPak.pak && (
-    <Screen>
-      <TransferPakScreen
-        games={games}
-        chosen={transferPak.pak.game}
-        input={input}
-        onRestart={(cart) => void restart(cart)}
-        onBack={backTo("menu")}
-      />
-    </Screen>
-  )}
-
-  {overlay === "editor" && (
-    <Screen>
-      <EditorScreen
-        host={editorHost}
-        home={saveHome}
-        onBackGesture={onBackGesture}
-        onClose={() => show(undefined)}
-        onSaveFirst={saveFirst}
-      />
-    </Screen>
-  )}
-
-  {overlay === "skin" && (
-    <Screen>
-      <Cover input={input} onBack={backTo("menu")}>
-        <SkinPicker
-          system={game.system}
-          frame={pausedShot}
-          game={game.name}
-          onClose={backTo("menu")}
+      {tappedAchievement && (
+        <AchievementSheet
+          achievement={tappedAchievement}
+          open={overlay === "achievement"}
+          input={input}
+          onAll={forwardTo("achievements")}
+          onResume={() => show(undefined)}
+          onClose={() => show(undefined)}
         />
-      </Cover>
-    </Screen>
-  )}
+      )}
 
-  {research.host && <Research host={research.host} />}
+      {overlay === "transferPak" && transferPak.pak && (
+        <Screen>
+          <TransferPakScreen
+            games={games}
+            chosen={transferPak.pak.game}
+            input={input}
+            onRestart={(cart) => void restart(cart)}
+            onBack={backToGame}
+          />
+        </Screen>
+      )}
 
-  {conflicts.length > 0 && (
-    <ConflictSheet
-      open={!resolved}
-      host={tauriGamePageHost}
-      cloud={conflictHost}
-      folder={folder}
-      path={game.path}
-      conflicts={conflicts}
-      input={input}
-      onResolved={() => setResolved(true)}
-      onClose={onQuit}
-    />
-  )}
+      {overlay === "editor" && (
+        <Screen>
+          <EditorScreen
+            host={editorHost}
+            home={saveHome}
+            onBackGesture={onBackGesture}
+            onClose={() => show(undefined)}
+            onSaveFirst={saveFirst}
+          />
+        </Screen>
+      )}
 
-  {lock.dialog}
-  {memoryNotice.dialog}
-  {launchDialog}
+      {overlay === "skin" && (
+        <Screen>
+          <Cover input={input} onBack={backToGame}>
+            <SkinPicker
+              system={game.system}
+              frame={pausedShot}
+              game={game.name}
+              onClose={backToGame}
+            />
+          </Cover>
+        </Screen>
+      )}
 
-  <PadSetupPrompt
-    input={input}
-    dismissed={dismissedPads}
-    listening={!overlay || overlay === "menu"}
-    onPrompt={() => show("menu")}
-    onSettingUp={setSettingUpPad}
-  />
-</div>
+      {research.host && <Research host={research.host} />}
 
-);
+      {conflicts.length > 0 && (
+        <ConflictSheet
+          open={!resolved}
+          host={tauriGamePageHost}
+          cloud={conflictHost}
+          folder={folder}
+          path={game.path}
+          conflicts={conflicts}
+          input={input}
+          onResolved={() => setResolved(true)}
+          onClose={onQuit}
+        />
+      )}
+
+      {lock.dialog}
+      {memoryNotice.dialog}
+      {launchDialog}
+
+      <PadSetupPrompt
+        input={input}
+        dismissed={dismissedPads}
+        listening={!overlay}
+      />
+    </div>
+  );
 }
