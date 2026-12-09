@@ -1,3 +1,4 @@
+
 import { createContext, Suspense, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "@/components/BottomBar";
@@ -29,14 +30,14 @@ type Apply = { label: string; disabled: boolean; apply(): void };
 
 const afterApplyCopy = {
   restart: {
-    label: "Apply and restart",
-    description: "Applying restarts the game on the edited save.",
-    confirm: "The game restarts on the edited save. Play since your last save is lost.",
+    label: "Appliquer et redémarrer",
+    description: "L'application des modifications redémarrera le jeu avec la sauvegarde modifiée.",
+    confirm: "Le jeu va redémarrer avec la sauvegarde modifiée. Votre progression depuis la dernière sauvegarde sera perdue.",
   },
   play: {
-    label: "Apply and play",
-    description: "Applying starts the game on the edited save.",
-    confirm: "The game starts on the edited save, and your resume point is removed.",
+    label: "Appliquer et jouer",
+    description: "L'application des modifications démarrera le jeu avec la sauvegarde modifiée.",
+    confirm: "Le jeu va démarrer avec la sauvegarde modifiée et votre point de reprise sera supprimé.",
   },
 };
 
@@ -64,7 +65,7 @@ export function ApplyBar() {
   return (
     <BottomBar open={!!action} role="region" aria-labelledby={labelId} className="mt-auto">
       <span id={labelId} className="text-sm font-medium">
-        Changes not in the game yet
+        Modifications non encore appliquées au jeu
       </span>
       {action && (
         <Button size="lg" variant={top ? "default" : "outline"} className="ml-auto" disabled={action.disabled} onClick={action.apply}>
@@ -181,7 +182,8 @@ export function EditorScreen({
   useEffect(
     () =>
       onBackGesture(() => {
-        // Fields send their edit on blur, and the gesture doesn't move focus the way tapping Back does.
+        // Les champs enregistrent leurs modifications lorsqu'ils perdent le focus.
+        // Le geste de retour ne déplace pas le focus comme un appui sur le bouton Retour.
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         latestBack.current();
       }),
@@ -205,13 +207,13 @@ export function EditorScreen({
           {error && <p className="border-b px-4 py-2 text-sm text-destructive">{error}</p>}
           <main className="flex min-h-0 flex-1">
             {(session.state === "opening" || (session.state === "open" && !open)) && (
-              <p className="p-4 text-sm text-muted-foreground">Opening save…</p>
+              <p className="p-4 text-sm text-muted-foreground">Ouverture de la sauvegarde…</p>
             )}
             {session.state === "failed" &&
               (session.error === noSaveYet ? (
                 <div className="flex flex-col items-start gap-3 p-4">
-                  <p className="text-sm text-muted-foreground">This game has no save yet.</p>
-                  <Button onClick={onSaveFirst}>Save in game first</Button>
+                  <p className="text-sm text-muted-foreground">Ce jeu ne possède pas encore de sauvegarde.</p>
+                  <Button onClick={onSaveFirst}>Sauvegarder d'abord dans le jeu</Button>
                 </div>
               ) : (
                 <p className="p-4 text-sm text-destructive">{String(session.error)}</p>
@@ -227,7 +229,7 @@ export function EditorScreen({
                         hidden={!isTop && !beside}
                         className={cn("min-h-0 overflow-y-auto", isTop ? "flex-1" : "hidden w-80 shrink-0 border-r lg:block")}
                       >
-                        <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Loading…</p>}>{page.content}</Suspense>
+                        <Suspense fallback={<p className="p-4 text-sm text-muted-foreground">Chargement…</p>}>{page.content}</Suspense>
                       </section>
                     </Screen>
                   </StackPage>
@@ -237,44 +239,44 @@ export function EditorScreen({
           <AlertDialog open={askingToSave}>
             <AlertDialogContent onEscapeKeyDown={onClose}>
               <AlertDialogHeader>
-                <AlertDialogTitle>Save in game first?</AlertDialogTitle>
+                <AlertDialogTitle>Sauvegarder d'abord dans le jeu ?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Your last save was over a minute of play ago. Applying an edit loses play since then.
+                  Votre dernière sauvegarde date de plus d'une minute de jeu. Appliquer une modification ferait perdre votre progression depuis ce moment.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogAction variant="outline" onClick={() => setEditAnyway(true)}>
-                  Edit anyway
+                  Modifier quand même
                 </AlertDialogAction>
-                <AlertDialogAction onClick={onSaveFirst}>Save in game first</AlertDialogAction>
+                <AlertDialogAction onClick={onSaveFirst}>Sauvegarder d'abord dans le jeu</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
           <AlertDialog open={!!pending} onOpenChange={(isOpen) => !isOpen && setPending(undefined)}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Discard changes?</AlertDialogTitle>
-                <AlertDialogDescription>Your changes to this Pokémon aren't saved yet.</AlertDialogDescription>
+                <AlertDialogTitle>Abandonner les modifications ?</AlertDialogTitle>
+                <AlertDialogDescription>Les modifications apportées à ce Pokémon ne sont pas encore enregistrées.</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                <AlertDialogCancel>Continuer les modifications</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={pending}>
-                  Discard
+                  Abandonner
                 </AlertDialogAction>
-                <AlertDialogAction onClick={() => pending && void saveAndGo(pending)}>Save</AlertDialogAction>
+                <AlertDialogAction onClick={() => pending && void saveAndGo(pending)}>Enregistrer</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
           <AlertDialog open={leaving} onOpenChange={setLeaving}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Apply your changes?</AlertDialogTitle>
+                <AlertDialogTitle>Appliquer vos modifications ?</AlertDialogTitle>
                 <AlertDialogDescription>{copy.description}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                <AlertDialogCancel>Continuer les modifications</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={onClose}>
-                  Discard
+                  Abandonner
                 </AlertDialogAction>
                 <AlertDialogAction onClick={() => void apply()}>{copy.label}</AlertDialogAction>
               </AlertDialogFooter>
@@ -283,11 +285,11 @@ export function EditorScreen({
           <AlertDialog open={confirmingApply} onOpenChange={setConfirmingApply}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{copy.label}?</AlertDialogTitle>
+                <AlertDialogTitle>{copy.label} ?</AlertDialogTitle>
                 <AlertDialogDescription>{copy.confirm}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                <AlertDialogCancel>Continuer les modifications</AlertDialogCancel>
                 <AlertDialogAction onClick={() => void apply()}>{copy.label}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
