@@ -1,3 +1,4 @@
+
 import { createContext, useContext, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import { Toast, useToast } from "@/components/Toast";
@@ -27,10 +28,10 @@ export function useExportFile() {
 
   const exportFile = async (file: FilesToExport) => {
     try {
-      if (!host) throw new Error("Exporting a file needs an ExportProvider");
+      if (!host) throw new Error("L'exportation d'un fichier nécessite un ExportProvider");
       const files = [await file()].flat();
       const saved = await (files.length === 1 ? host.saveFile(files[0]) : host.saveFiles(files));
-      if (saved) setToast(`Saved ${saved}`);
+      if (saved) setToast(`Enregistré : ${saved}`);
     } catch (error) {
       setToast(error instanceof Error ? error.message : String(error));
     }
@@ -46,12 +47,12 @@ export function ExportMenu({ file }: { file: FilesToExport }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="More">
+          <Button variant="ghost" size="icon" aria-label="Plus d'options">
             <Ellipsis />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => void exportFile(file)}>Export file</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void exportFile(file)}>Exporter le fichier</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Toast>{toast}</Toast>
