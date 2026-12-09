@@ -1,3 +1,4 @@
+
 import { Fragment, useId, useState, type ReactNode, type Ref } from "react";
 import { Backpack, Check, ChevronLeft, ChevronRight, Copy, Flag, Gift, IdCard, Users, type LucideIcon } from "lucide-react";
 import { useBox, useEngine, useLoadedGame, useParty, useQuery } from "@pkhex-everywhere/react";
@@ -54,7 +55,7 @@ export function PokemonSlot({
     >
       <PokemonArt pokemon={summaryArt(pokemon)} size={14} />
       <span className="w-full truncate font-medium">{pokemon.nickname}</span>
-      <span className="text-xs text-muted-foreground">Lv. {pokemon.level}</span>
+      <span className="text-xs text-muted-foreground">Niv. {pokemon.level}</span>
       {checked && (
         <span className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
           <Check className="size-4" />
@@ -112,8 +113,8 @@ function Section({
 
 export function PartySection({ party, slot, action }: { party: PokemonSummary[]; slot: RenderSlot; action?: ReactNode }) {
   return (
-    <Section title="Party" action={action}>
-      {party.length ? <Slots pokemon={party} slot={slot} /> : <p className="text-sm text-muted-foreground">The party is empty.</p>}
+    <Section title="Équipe" action={action}>
+      {party.length ? <Slots pokemon={party} slot={slot} /> : <p className="text-sm text-muted-foreground">L'équipe est vide.</p>}
     </Section>
   );
 }
@@ -143,17 +144,17 @@ export function BoxesSection({
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Previous box"
+        aria-label="Boîte précédente"
         disabled={index === 0}
         onClick={() => setPickedBox(boxNumbers[index - 1])}
       >
         <ChevronLeft />
       </Button>
-      <span className="w-14 text-center text-sm">Box {currentBox + 1}</span>
+      <span className="w-14 text-center text-sm">Boîte {currentBox + 1}</span>
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Next box"
+        aria-label="Boîte suivante"
         disabled={index === boxNumbers.length - 1}
         onClick={() => setPickedBox(boxNumbers[index + 1])}
       >
@@ -164,7 +165,7 @@ export function BoxesSection({
 
   return (
     <Section
-      title="Boxes"
+      title="Boîtes Pokémon"
       status={status}
       error={error}
       action={
@@ -175,11 +176,11 @@ export function BoxesSection({
       }
     >
       {!box.length ? (
-        <p className="text-sm text-muted-foreground">The boxes are empty.</p>
+        <p className="text-sm text-muted-foreground">Les boîtes sont vides.</p>
       ) : inCurrentBox.length ? (
         <Slots pokemon={inCurrentBox} slot={slot} />
       ) : (
-        <p className="text-sm text-muted-foreground">This box is empty.</p>
+        <p className="text-sm text-muted-foreground">Cette boîte est vide.</p>
       )}
     </Section>
   );
@@ -225,16 +226,16 @@ function CopyTeamButton({ count }: { count: number }) {
     setCopying(true);
     try {
       await clipboard.writeText(await engine.party.showdown());
-      setToast(`Copied ${count} Pokémon`);
+      setToast(`${count} Pokémon copiés`);
     } catch {
-      setToast("Couldn't copy the team");
+      setToast("Impossible de copier l'équipe");
     } finally {
       setCopying(false);
     }
   };
   return (
     <>
-      <Button variant="ghost" size="icon" aria-label="Copy as Showdown text" disabled={!count || copying} onClick={() => void copy()}>
+      <Button variant="ghost" size="icon" aria-label="Copier au format Showdown" disabled={!count || copying} onClick={() => void copy()}>
         <Copy />
       </Button>
       <Toast>{toast}</Toast>
@@ -261,7 +262,7 @@ function Boxes() {
       boxNumbers={boxList.map((entry) => entry.box)}
       slot={editableSlot}
       addButton={<AddPokemonButton full={full} onFull={() => setFullAt(box)} onFileError={setFileError} />}
-      status={full ? "Your boxes are full" : undefined}
+      status={full ? "Toutes les boîtes sont pleines" : undefined}
       error={fileError}
     />
   );
@@ -269,7 +270,7 @@ function Boxes() {
 
 const useStadium = () => useQuery("team.list").length > 0;
 
-// Stadium saves have teams in place of a party, trainer and bag, and Box saves have only boxes.
+// Les sauvegardes Stadium contiennent des équipes à la place de l'équipe, du dresseur et du sac. Les sauvegardes Box ne contiennent que les boîtes.
 export function useHasParty() {
   const stadium = useStadium();
   const version = useQuery("game.version");
@@ -304,4 +305,4 @@ function SaveHome() {
   );
 }
 
-export const saveHome: Page = { title: "Edit save", sidebar: true, content: <SaveHome /> };
+export const saveHome: Page = { title: "Modifier la sauvegarde", sidebar: true, content: <SaveHome /> };
