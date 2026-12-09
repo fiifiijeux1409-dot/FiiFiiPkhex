@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Ellipsis } from "lucide-react";
 import { BoxArtSheet } from "@/box-art/BoxArtSheet";
@@ -27,7 +28,7 @@ import type { Game } from "@/library/scan";
 import { PatchRomDialog, usePatchRom } from "@/patch-rom/patchRom";
 import type { PatchedFrom } from "@/preferences/gameSettings";
 
-// Stays mounted while the menu closes, so the import it starts can still ask about other files picked with the update.
+// Reste monté lorsque le menu se ferme afin que l'importation puisse traiter les autres fichiers sélectionnés.
 function UpdateInstaller({ requests, onDone }: { requests: number; onDone(message: string): void }) {
   const { importFiles, dialogs } = useImportFiles(onDone, { takesOpened: false });
   useEffect(() => {
@@ -96,7 +97,7 @@ export function GameMenu({
     try {
       await gameArt.reextract(folder, path);
       setStatus(null);
-      setToast("Extracting game art again");
+      setToast("Extraction des illustrations du jeu relancée");
     } catch (reason) {
       setToast(String(reason));
     }
@@ -127,59 +128,59 @@ export function GameMenu({
     <>
       <DropdownMenu onOpenChange={(open) => open && setMenuOpens((opens) => opens + 1)}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="More" className="hover:bg-white/15 hover:text-white">
+          <Button variant="ghost" size="icon" aria-label="Plus d'options" className="hover:bg-white/15 hover:text-white">
             <Ellipsis />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {patchedFrom && (
             <DropdownMenuLabel className="max-w-56 font-normal break-words">
-              Patched from {patchedFrom.build} with {patchedFrom.patch}
+              Modifié à partir de {patchedFrom.build} avec {patchedFrom.patch}
             </DropdownMenuLabel>
           )}
           {isUnavailable(status) && (
             <DropdownMenuLabel className="max-w-56 font-normal">
-              Game art isn't available for this ROM
+              Les illustrations ne sont pas disponibles pour cette ROM
             </DropdownMenuLabel>
           )}
           {!cloudOnly && (
             <>
-              <DropdownMenuItem onSelect={openBoxArt}>Change box art</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void reextract()}>Re-extract game art</DropdownMenuItem>
-              {onExportSave && <DropdownMenuItem onSelect={onExportSave}>Export save</DropdownMenuItem>}
-              {onBackups && <DropdownMenuItem onSelect={onBackups}>Backups</DropdownMenuItem>}
-              {onChangeFormat && <DropdownMenuItem onSelect={onChangeFormat}>Change save format</DropdownMenuItem>}
-              <DropdownMenuItem onSelect={openPatching}>Patch ROM…</DropdownMenuItem>
+              <DropdownMenuItem onSelect={openBoxArt}>Modifier la jaquette</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void reextract()}>Extraire à nouveau les illustrations</DropdownMenuItem>
+              {onExportSave && <DropdownMenuItem onSelect={onExportSave}>Exporter la sauvegarde</DropdownMenuItem>}
+              {onBackups && <DropdownMenuItem onSelect={onBackups}>Copies de sauvegarde</DropdownMenuItem>}
+              {onChangeFormat && <DropdownMenuItem onSelect={onChangeFormat}>Changer le format de sauvegarde</DropdownMenuItem>}
+              <DropdownMenuItem onSelect={openPatching}>Appliquer un patch à la ROM…</DropdownMenuItem>
               {takesUpdates && (
-                <DropdownMenuItem onSelect={() => setUpdateRequests((requests) => requests + 1)}>Install update…</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setUpdateRequests((requests) => requests + 1)}>Installer une mise à jour…</DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
             </>
           )}
           {onRemove && !cloudOnly && (
             <DropdownMenuItem disabled={busy} onSelect={() => void run(onRemove)}>
-              Remove from this device
+              Retirer de cet appareil
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" disabled={busy} onSelect={() => setConfirmingDelete(true)}>
-            Delete…
+            Supprimer…
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {game.name}?</AlertDialogTitle>
+            <AlertDialogTitle>Supprimer {game.name} ?</AlertDialogTitle>
             <AlertDialogDescription>
               {deletesEverywhere
-                ? "This deletes the ROM, its save, states and backups from all your devices. It can't be undone."
-                : "This deletes the ROM, its save, states and backups from this device. It can't be undone."}
+                ? "Cette action supprime la ROM, sa sauvegarde, ses états et ses copies de sauvegarde de tous vos appareils. Elle est irréversible."
+                : "Cette action supprime la ROM, sa sauvegarde, ses états et ses copies de sauvegarde de cet appareil. Elle est irréversible."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => void run(onDelete)}>
-              Delete
+              Supprimer
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -205,7 +206,7 @@ export function GameMenu({
           onClose={() => setChangingBoxArt(false)}
           onChanged={() => {
             setChangingBoxArt(false);
-            setToast("Box art changed");
+            setToast("Jaquette modifiée");
           }}
         />
       )}
