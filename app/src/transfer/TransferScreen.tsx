@@ -1,3 +1,4 @@
+
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useBox, useEngine, useParty, useQuery } from "@pkhex-everywhere/react";
 import type {
@@ -46,19 +47,19 @@ type Refused = { reason: TransferRefusal; message: string };
 const nothingSelected: Selection = { pokemon: [], noRoom: false };
 
 const refusals: Record<TransferRefusal, (names: Names, pokemon: PokemonSummary) => string> = {
-  noRoute: ({ source, destination }) => `${destination} can't receive from ${source}`,
-  slotLocked: () => "This slot is locked",
-  eggAcrossGenerations: () => "Eggs can't move to another generation",
-  languageMismatch: () => "Japanese and international games can't trade",
-  speciesNotInGame: ({ destination }, pokemon) => `${destination} doesn't have ${pokemon.species}`,
-  notInGame: ({ destination }, pokemon) => `${pokemon.species} has a move, item or ability ${destination} doesn't have`,
-  lastPartyMember: () => "Keep one Pokémon in the party",
-  noRoom: ({ destination }) => `Not enough room in ${destination}`,
-  bagFull: ({ source }) => `${source}'s bag is full`,
-  conversionFailed: ({ destination }) => `${destination} can't take this Pokémon`,
-  fused: ({ destination }, pokemon) => `Separate ${pokemon.species} before sending it to ${destination}`,
-  holdingItem: ({ destination }, pokemon) => `Take ${pokemon.species}'s held item before sending it to ${destination}`,
-  shadow: (_, pokemon) => `Purify ${pokemon.species} before trading it`,
+  noRoute: ({ source, destination }) => `${destination} ne peut pas recevoir de Pokémon depuis ${source}`,
+  slotLocked: () => "Cet emplacement est verrouillé",
+  eggAcrossGenerations: () => "Les œufs ne peuvent pas être transférés vers une autre génération",
+  languageMismatch: () => "Les jeux japonais et internationaux ne peuvent pas échanger de Pokémon",
+  speciesNotInGame: ({ destination }, pokemon) => `${destination} ne possède pas l’espèce ${pokemon.species}`,
+  notInGame: ({ destination }, pokemon) => `${pokemon.species} possède une capacité, un objet ou un talent absent de ${destination}`,
+  lastPartyMember: () => "Gardez au moins un Pokémon dans l’équipe",
+  noRoom: ({ destination }) => `Il n’y a pas assez de place dans ${destination}`,
+  bagFull: ({ source }) => `Le sac de ${source} est plein`,
+  conversionFailed: ({ destination }) => `${destination} ne peut pas recevoir ce Pokémon`,
+  fused: ({ destination }, pokemon) => `Séparez ${pokemon.species} avant de l’envoyer vers ${destination}`,
+  holdingItem: ({ destination }, pokemon) => `Retirez l’objet tenu par ${pokemon.species} avant de l’envoyer vers ${destination}`,
+  shadow: (_, pokemon) => `Purifiez ${pokemon.species} avant de l’échanger`,
 };
 
 const saveName = (game: Game) => `${game.path.slice(game.path.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "")}.sav`;
@@ -73,8 +74,8 @@ type PartnerRoutes = { routes: TransferRoutes; generation: number };
 
 function blockedReason(routes: Map<string, PartnerRoutes | null>, partner: Partner) {
   const found = routes.get(partner.game.path);
-  if (found === null) return "Can't read this save";
-  if (found && !found.routes.send) return `Can't send to ${partner.name}`;
+  if (found === null) return "Impossible de lire cette sauvegarde";
+  if (found && !found.routes.send) return `Impossible d’envoyer des Pokémon vers ${partner.name}`;
 }
 
 type RouteStatus = "official" | "unofficial" | "blocked" | "checking";
@@ -95,15 +96,15 @@ function routeStatus(routes: Map<string, PartnerRoutes | null>, partner: Partner
 function unofficialHint(routes: Map<string, PartnerRoutes | null>, partner: Partner, myGeneration?: number) {
   const found = routes.get(partner.game.path);
   return found && myGeneration !== undefined && found.generation < myGeneration
-    ? "The games only moved Pokémon forward"
-    : "Not possible in the real games";
+    ? "Les jeux permettent uniquement de transférer les Pokémon vers les générations suivantes"
+    : "Transfert impossible dans les jeux officiels";
 }
 
-const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
+const listFormat = new Intl.ListFormat("fr-FR", { type: "conjunction" });
 
 const refusedByEngine = (reason: unknown) => (reason as { code?: string } | null)?.code === "transfer-refused";
 
-const emptySlots = (count: number) => `${count} empty ${count === 1 ? "slot" : "slots"}`;
+const emptySlots = (count: number) => `${count} emplacement${count === 1 ? "" : "s"} libre${count === 1 ? "" : "s"}`;
 
 function useSelection(engine: Engine, names: Names) {
   const [selection, setSelection] = useState(nothingSelected);
@@ -162,7 +163,7 @@ function useSelection(engine: Engine, names: Names) {
     const chosen = wasChosen ? selection.pokemon.filter(({ at }) => !sameSlot(at, tapped.at)) : [...selection.pokemon, tapped];
     const names = destination.current;
     if (!names) return show(chosen, { pokemon: chosen, noRoom: false }, refused);
-    // Whether the party keeps a Pokémon depends on the rest of the selection, so that refusal holds only until it shrinks.
+    // La possibilité de conserver un Pokémon dans l’équipe dépend du reste de la sélection.
     const nextRefused = new Map(wasChosen ? [...refused].filter(([, { reason }]) => reason !== "lastPartyMember") : refused);
     const nextPicks = wasChosen
       ? picks.filter(({ at }) => !sameSlot(at, tapped.at) && (nextRefused.has(keyOf(at)) || !refused.has(keyOf(at))))
@@ -246,7 +247,7 @@ function Side({
   );
 }
 
-const loading = <p className="text-sm text-muted-foreground">Loading…</p>;
+const loading = <p className="text-sm text-muted-foreground">Chargement…</p>;
 
 export function TransferScreen({
   host,
@@ -280,7 +281,7 @@ export function TransferScreen({
   const focusedFirstSlot = useRef(false);
   const opening = useRef<Partner>(undefined);
   const live = useRef(true);
-  const partnerName = picked?.name ?? "Other game";
+  const partnerName = picked?.name ?? "Autre jeu";
   const names: Names = { source: name, destination: partnerName };
   const selection = useSelection(engine, names);
 
@@ -295,7 +296,7 @@ export function TransferScreen({
     live.current = true;
     const bytesOf = async (path: string) => {
       const file = await host.readSave(folder, path);
-      if (!file) throw new Error("This game has no save yet.");
+      if (!file) throw new Error("Ce jeu ne possède pas encore de sauvegarde.");
       return new Uint8Array(file.bytes);
     };
     inTurn(async () => {
@@ -350,7 +351,7 @@ export function TransferScreen({
         storedFormatId(host, game.path),
         storedFormatId(host, partner.game.path),
       ]);
-      if (!mine || !theirs) throw new Error("A save is missing.");
+      if (!mine || !theirs) throw new Error("Une sauvegarde est manquante.");
       if (!live.current || opening.current !== partner) return;
       await engine.game.load(new Uint8Array(mine.bytes), saveName(game), myFormat);
       const opened = await engine.transfer.open(new Uint8Array(theirs.bytes), saveName(partner.game), theirFormat);
@@ -370,12 +371,12 @@ export function TransferScreen({
       const { result, keep } = await inTurn(() => commitTransfer(engine, host, plan));
       await host.writeTransfer(
         folder,
-        { path: picked.game.path, save: result.partner.bytes, note: `Received ${moved} from ${source}` },
-        { path: game.path, save: result.save.bytes, note: `Sent ${moved} to ${destination}` },
+        { path: picked.game.path, save: result.partner.bytes, note: `${moved} reçu(s) depuis ${source}` },
+        { path: game.path, save: result.save.bytes, note: `${moved} envoyé(s) vers ${destination}` },
       );
       await keep();
       await inTurn(() => engine.transfer.close());
-      sent = `Sent ${preview.offers.length} to ${destination}`;
+      sent = `${preview.offers.length} Pokémon envoyé(s) vers ${destination}`;
     } catch (reason) {
       if (!refusedByEngine(reason)) failed = String(reason);
     }
@@ -420,18 +421,18 @@ export function TransferScreen({
     <>
       <Screen hidden={!!reviewing}>
         <div className="fixed inset-0 px-safe pb-safe z-20 flex flex-col bg-background">
-          <ScreenHeader title="Transfer" onBack={back} />
+          <ScreenHeader title="Transfert" onBack={back} />
           {error && <p className="border-b px-4 py-2 text-sm text-destructive">{error}</p>}
           <main className="flex min-h-0 flex-1 flex-col overflow-y-auto md:grid md:grid-cols-2">
             <Side name={name}>
               {loaded && <Suspense fallback={loading}><MySlots slot={slot} /></Suspense>}
             </Side>
             <Side
-              name="Send to"
-              status={transfer && picked ? `${emptySlots(transfer.room.partner)} in ${picked.name}` : undefined}
+              name="Envoyer vers"
+              status={transfer && picked ? `${emptySlots(transfer.room.partner)} dans ${picked.name}` : undefined}
               note={
                 transfer?.routes.send?.includes("unofficial") && picked
-                  ? `Pokémon may fail the legality check, and lose what ${picked.name} can't hold.`
+                  ? `Certains Pokémon pourraient échouer au contrôle de légalité ou perdre les éléments que ${picked.name} ne peut pas conserver.`
                   : undefined
               }
               className="md:border-l"
@@ -457,7 +458,7 @@ export function TransferScreen({
                         {partner.game.name !== partner.name && (
                           <span className="text-xs font-normal text-muted-foreground">{partner.game.name}</span>
                         )}
-                        <WithSkeleton loading={checking} skeleton={<Skeleton aria-label="Checking" className="my-0.5 h-3 w-32" />}>
+                        <WithSkeleton loading={checking} skeleton={<Skeleton aria-label="Vérification en cours" className="my-0.5 h-3 w-32" />}>
                           {hint && <span className="text-xs font-normal text-muted-foreground">{hint}</span>}
                         </WithSkeleton>
                       </span>
@@ -469,7 +470,7 @@ export function TransferScreen({
           </main>
           <BottomBar open={!!transfer || count > 0}>
             <p role="status" className="text-sm font-medium">
-              {transfer ? selection.notice : "Pick a game to send to"}
+              {transfer ? selection.notice : "Choisissez un jeu vers lequel envoyer des Pokémon"}
             </p>
             <Button
               ref={reviewButton}
@@ -478,13 +479,13 @@ export function TransferScreen({
               disabled={!transfer || !count || selection.selection.noRoom}
               onClick={() => void review(selection.selection.pokemon)}
             >
-              {count ? `Review ${count}` : "Review"}
+              {count ? `Vérifier (${count})` : "Vérifier"}
             </Button>
           </BottomBar>
           <Toast>{toast}</Toast>
           <UnsavedResumeDialog
             unsaved={warning}
-            consequence="Transferring starts from the save."
+            consequence="Le transfert utilisera la sauvegarde actuelle."
             onResume={() => warning && onPlay(warning.partner.game)}
             onContinue={() => {
               setWarning(undefined);
