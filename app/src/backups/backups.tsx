@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { useEngine } from "@pkhex-everywhere/react";
 import { useBack } from "@/back/back";
@@ -39,20 +40,20 @@ export type BackupsHost = SummaryCacheHost &
   };
 
 const reasons: Record<Backup["reason"], string> = {
-  edit: "Before edit",
-  start: "Game start",
-  cheats: "Before cheats",
-  transferPak: "Before the Transfer Pak",
-  transfer: "Before transfer",
-  load: "Before loading a state",
-  restore: "Before restore",
-  sync: "Sync conflict",
-  import: "Before import",
+  edit: "Avant modification",
+  start: "Démarrage du jeu",
+  cheats: "Avant les codes de triche",
+  transferPak: "Avant le Transfer Pak",
+  transfer: "Avant le transfert",
+  load: "Avant le chargement d’un état",
+  restore: "Avant la restauration",
+  sync: "Conflit de synchronisation",
+  import: "Avant l’importation",
 };
 
-const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
-const date = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
-const dateWithYear = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+const time = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const dateWithYear = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
 const startOfDay = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime();
 
@@ -60,11 +61,11 @@ export function when(at: Date, now: Date) {
   const days = Math.round((startOfDay(now) - startOfDay(at)) / (24 * 3600_000));
   const day =
     days === 0
-      ? "Today"
+      ? "Aujourd’hui"
       : days === 1
-        ? "Yesterday"
+        ? "Hier"
         : (at.getFullYear() === now.getFullYear() ? date : dateWithYear).format(at);
-  return `${day} ${time.format(at)}`;
+  return `${day} à ${time.format(at)}`;
 }
 
 export function backupLabel(backup: Pick<Backup, "at" | "reason">, now: Date) {
@@ -136,7 +137,7 @@ export function useSummaries(host: BackupsHost, folder: string, path: string, ba
 }
 
 function SummaryPlaceholder({ summary }: { summary?: "unreadable" }) {
-  return <span className="text-sm text-muted-foreground">{summary ? "Can't read this backup" : "Loading…"}</span>;
+  return <span className="text-sm text-muted-foreground">{summary ? "Impossible de lire cette sauvegarde" : "Chargement…"}</span>;
 }
 
 function BackupSummary({ summary }: { summary?: Summary }) {
@@ -149,7 +150,7 @@ function BackupSummary({ summary }: { summary?: Summary }) {
           <span className="break-words">
             {trainer.name} {trainer.gender && genderSymbols[trainer.gender]}
           </span>
-          {trainer.money !== null && <span className="tabular-nums">₽{trainer.money.toLocaleString("en")}</span>}
+          {trainer.money !== null && <span className="tabular-nums">₽{trainer.money.toLocaleString("fr-FR")}</span>}
         </span>
       )}
       <ProgressStats progress={progress} withPokedex={false} />
@@ -180,7 +181,7 @@ export function BackupsScreen({
 
   return (
     <div className="min-h-screen pb-safe">
-      <ScreenHeader title="Backups" onBack={onBack} />
+      <ScreenHeader title="Copies de sauvegarde" onBack={onBack} />
       <main className="mx-auto grid max-w-2xl gap-2 p-4">
         <ul className="grid gap-2">
           {backups.map((backup, i) => (
@@ -233,17 +234,17 @@ export function BackupPage({
       <main className="mx-auto grid max-w-2xl gap-3 p-4">
         <BackupNote note={backup.note} />
         {error && <p className="text-sm text-destructive">{error}</p>}
-        <section aria-label="Backup" className="relative grid content-start gap-3 rounded-xl border p-4">
+        <section aria-label="Sauvegarde" className="relative grid content-start gap-3 rounded-xl border p-4">
           <div className="absolute top-2 right-2">
             <ExportMenu file={file} />
           </div>
           {!summary || summary === "unreadable" ? <SummaryPlaceholder summary={summary} /> : <TrainerAndParty summary={summary} />}
         </section>
         <Button autoFocus onClick={unlessBusy(onRestore)}>
-          Restore
+          Restaurer
         </Button>
         <Button variant="destructive" onClick={unlessBusy(onDelete)}>
-          Delete
+          Supprimer
         </Button>
       </main>
     </div>
@@ -263,13 +264,13 @@ export function DeleteBackupDialog({
     <AlertDialog open={!!backup} onOpenChange={(isOpen) => !isOpen && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this backup?</AlertDialogTitle>
-          <AlertDialogDescription>It can't be undone.</AlertDialogDescription>
+          <AlertDialogTitle>Supprimer cette sauvegarde ?</AlertDialogTitle>
+          <AlertDialogDescription>Cette action est irréversible.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>Annuler</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => backup && onDelete(backup)}>
-            Delete
+            Supprimer
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -290,12 +291,12 @@ export function RestoreDialog({
     <AlertDialog open={!!backup} onOpenChange={(isOpen) => !isOpen && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Restore this backup?</AlertDialogTitle>
-          <AlertDialogDescription>It replaces the save. The current save is backed up first.</AlertDialogDescription>
+          <AlertDialogTitle>Restaurer cette sauvegarde ?</AlertDialogTitle>
+          <AlertDialogDescription>Elle remplacera la sauvegarde actuelle. Celle-ci sera d’abord copiée.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={() => backup && onRestore(backup)}>Restore</AlertDialogAction>
+          <AlertDialogCancel>Annuler</AlertDialogCancel>
+          <AlertDialogAction onClick={() => backup && onRestore(backup)}>Restaurer</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
