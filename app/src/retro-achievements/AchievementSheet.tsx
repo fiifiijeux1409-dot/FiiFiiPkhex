@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { PadBottomSheet } from "@/components/PadBottomSheet";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Badge } from "./Badge";
 import type { Achievement } from "./retroAchievements";
 import { earnedLine, kicker, rarityText } from "./tally";
 
-/** Which achievement's sheet is open, and the last one shown, which stays mounted while the sheet closes. */
+/** Le succès dont la fiche est ouverte et le dernier affiché, qui reste monté pendant la fermeture de la fiche. */
 export function useAchievementSheet() {
   const [open, setOpen] = useState<Achievement>();
   const [shown, setShown] = useState<Achievement>();
@@ -29,16 +30,16 @@ export function AchievementSheet({
   open?: boolean;
   input?: Input;
   onAll?(): void;
-  /** Shown over a paused game, it resumes it. Elsewhere the sheet just closes. */
+  /** Affiché au-dessus d'un jeu en pause, ce bouton le relance. Ailleurs, la fiche se ferme simplement. */
   onResume?(): void;
   onClose(): void;
 }) {
   const facts: [string, string][] = [
     ["Points", `${achievement.points}`],
     achievement.earned
-      ? ["Unlocked", earnedLine(achievement.earned, new Date())]
-      : ["Progress", achievement.progress ?? "Not yet"],
-    ["Players who have it", rarityText(achievement.rarity)],
+      ? ["Débloqué", earnedLine(achievement.earned, new Date())]
+      : ["Progression", achievement.progress ?? "Pas encore obtenu"],
+    ["Joueurs qui l'ont obtenu", rarityText(achievement.rarity)],
   ];
   return (
     <PadBottomSheet
@@ -73,16 +74,16 @@ export function AchievementSheet({
       <div className="flex flex-wrap justify-end gap-2 px-3">
         {onAll && (
           <Button variant="outline" onClick={onAll}>
-            All achievements
+            Tous les succès
           </Button>
         )}
         {onResume ? (
           <Button autoFocus onClick={onResume}>
-            Resume
+            Reprendre
           </Button>
         ) : (
           <Button variant="secondary" autoFocus onClick={onClose}>
-            Close
+            Fermer
           </Button>
         )}
       </div>
