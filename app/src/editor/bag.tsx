@@ -1,3 +1,4 @@
+
 import { useId, useState } from "react";
 import { useInventory } from "@pkhex-everywhere/react";
 import { Plus } from "lucide-react";
@@ -73,14 +74,14 @@ function AddItem({ addable, setCount }: { addable: AddableItem[]; setCount: SetC
       <DialogTrigger asChild>
         <Button variant="outline" className="justify-self-start">
           <Plus />
-          Add item
+          Ajouter un objet
         </Button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[80dvh] flex-col">
         <DialogHeader>
-          <DialogTitle>Add item</DialogTitle>
+          <DialogTitle>Ajouter un objet</DialogTitle>
         </DialogHeader>
-        <Input type="search" placeholder="Search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <Input type="search" placeholder="Rechercher" value={search} onChange={(event) => setSearch(event.target.value)} />
         <ul className="-mx-2 min-h-0 overflow-y-auto">
           {matches.map((item) => (
             <li key={item.id}>
@@ -102,7 +103,7 @@ function Bag() {
   const [picked, setPicked] = useState<string>();
   const pouch = pouches.find((pouch) => pouch.name === picked) ?? pouches[0];
 
-  if (!pouch) return <p className="p-4 text-sm text-muted-foreground">This save has no bag.</p>;
+  if (!pouch) return <p className="p-4 text-sm text-muted-foreground">Cette sauvegarde ne contient pas de sac.</p>;
 
   const setCount: SetCount = (itemId, count) =>
     setItem({ pouch: pouch.name, itemId }, count).then(
@@ -143,11 +144,11 @@ function Bag() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">This pocket is empty.</p>
+          <p className="text-sm text-muted-foreground">Cette poche est vide.</p>
         )}
       </div>
     </>
   );
 }
 
-export const bagPage: Page = { title: "Bag", content: <Bag /> };
+export const bagPage: Page = { title: "Sac", content: <Bag /> };
