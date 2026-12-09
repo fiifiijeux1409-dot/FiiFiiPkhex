@@ -1,3 +1,4 @@
+
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useBack } from "@/back/back";
@@ -27,13 +28,13 @@ export type CheatsHost = {
 type Form = { id?: string; name: string; code: string; problem?: string; error?: string };
 
 const formatHelp: Record<System, string> = {
-  gb: "GameShark, CodeBreaker, Game Genie and VBA codes work here.",
-  gbc: "GameShark, CodeBreaker, Game Genie and VBA codes work here.",
-  gba: "GameShark, Action Replay and CodeBreaker codes work here.",
-  nds: "Action Replay DS codes work here.",
-  n64: "GameShark codes work here.",
-  "3ds": "3DS games don't take cheats yet.",
-  gc: "GameCube games don't take cheats yet.",
+  gb: "Les codes GameShark, CodeBreaker, Game Genie et VBA sont compatibles.",
+  gbc: "Les codes GameShark, CodeBreaker, Game Genie et VBA sont compatibles.",
+  gba: "Les codes GameShark, Action Replay et CodeBreaker sont compatibles.",
+  nds: "Les codes Action Replay DS sont compatibles.",
+  n64: "Les codes GameShark sont compatibles.",
+  "3ds": "Les jeux 3DS ne prennent pas encore en charge les codes de triche.",
+  gc: "Les jeux GameCube ne prennent pas encore en charge les codes de triche.",
 };
 
 function CodeForm({
@@ -65,11 +66,11 @@ function CodeForm({
       <DialogContent showCloseButton={!saving}>
         <form className="grid gap-4" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>{form?.id ? "Edit code" : "Add code"}</DialogTitle>
+            <DialogTitle>{form?.id ? "Modifier le code" : "Ajouter un code"}</DialogTitle>
             <DialogDescription>{formatHelp[system]}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            <Label htmlFor={nameId}>Name</Label>
+            <Label htmlFor={nameId}>Nom</Label>
             <Input
               id={nameId}
               value={form?.name ?? ""}
@@ -106,11 +107,11 @@ function CodeForm({
           )}
           <DialogFooter>
             <Button type="button" variant="secondary" disabled={saving} onClick={onClose}>
-              Cancel
+              Annuler
             </Button>
             <Button type="submit" disabled={!form?.code.trim()} aria-busy={saving || undefined}>
               {saving && <Spinner />}
-              Save
+              Enregistrer
             </Button>
           </DialogFooter>
         </form>
@@ -217,18 +218,18 @@ export function CheatsScreen({
   return (
     <div className="fixed inset-0 px-safe pb-safe z-20 overflow-y-auto bg-background">
       <PadNavigation input={input} />
-      <ScreenHeader title="Cheats" onBack={back} />
+      <ScreenHeader title="Codes de triche" onBack={back} />
       <main className="mx-auto grid max-w-2xl gap-3 p-4" onKeyDown={moveFocusWithArrows}>
         <Button ref={add} variant="outline" className="justify-self-start" autoFocus onClick={() => edit({ name: "", code: "" })}>
           <Plus />
-          Add code
+          Ajouter un code
         </Button>
         {error && (
           <p role="alert" className="text-destructive">
             {error}
           </p>
         )}
-        {codes?.length === 0 && <p className="text-muted-foreground">No codes for this game yet.</p>}
+        {codes?.length === 0 && <p className="text-muted-foreground">Aucun code pour ce jeu pour le moment.</p>}
         {!!codes?.length && (
           <ul ref={list} className="grid gap-2">
             {codes.map((code) => (
@@ -250,7 +251,7 @@ export function CheatsScreen({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Delete ${code.name}`}
+                  aria-label={`Supprimer ${code.name}`}
                   onClick={() => !busy && setConfirming(code)}
                 >
                   <Trash2 />
@@ -270,16 +271,16 @@ export function CheatsScreen({
         onClose={() => !busy && setForm(undefined)}
       />
       <ConfirmDialog
-        title={`Delete ${shownConfirm.current?.name}?`}
-        action="Delete"
+        title={`Supprimer ${shownConfirm.current?.name} ?`}
+        action="Supprimer"
         destructive
         open={!!confirming}
         onConfirm={() => confirming && remove(confirming)}
         onCancel={() => setConfirming(undefined)}
-        // The trash button focus would go back to is about to go away with the code.
+        // Le bouton de suppression disparaît avec le code : ne pas lui rendre le focus.
         onCloseAutoFocus={(event) => focusAfterDelete.current !== undefined && event.preventDefault()}
       >
-        To use it later, you'll have to type it in again.
+        Pour le réutiliser plus tard, vous devrez le saisir à nouveau.
       </ConfirmDialog>
     </div>
   );
