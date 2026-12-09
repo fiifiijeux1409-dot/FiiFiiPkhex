@@ -1,3 +1,4 @@
+
 import { useEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBack } from "@/back/back";
@@ -13,25 +14,25 @@ import type { SetupDriver } from "./setupDrivers";
 const FLASH_MS = 600;
 
 const stepLabels: Record<SetupStep, string> = {
-  up: "D-pad up",
-  down: "D-pad down",
-  left: "D-pad left",
-  right: "D-pad right",
-  east: "Right face button (A)",
-  south: "Bottom face button (B)",
-  north: "Top face button (X)",
-  west: "Left face button (Y)",
-  l1: "Left shoulder (L)",
-  r1: "Right shoulder (R)",
-  l2: "Left trigger (L2)",
-  r2: "Right trigger (R2)",
-  select: "Left centre button (Select)",
-  start: "Right centre button (Start)",
-  guide: "Middle button (Menu)",
-  stickUp: "Left stick up",
-  stickLeft: "Left stick left",
-  rightStickUp: "Right stick up",
-  rightStickLeft: "Right stick left",
+  up: "Croix directionnelle vers le haut",
+  down: "Croix directionnelle vers le bas",
+  left: "Croix directionnelle vers la gauche",
+  right: "Croix directionnelle vers la droite",
+  east: "Bouton droit (A)",
+  south: "Bouton du bas (B)",
+  north: "Bouton du haut (X)",
+  west: "Bouton gauche (Y)",
+  l1: "Gâchette gauche (L)",
+  r1: "Gâchette droite (R)",
+  l2: "Gâchette gauche (L2)",
+  r2: "Gâchette droite (R2)",
+  select: "Bouton central gauche (Select)",
+  start: "Bouton central droit (Start)",
+  guide: "Bouton central (Menu)",
+  stickUp: "Stick gauche vers le haut",
+  stickLeft: "Stick gauche vers la gauche",
+  rightStickUp: "Stick droit vers le haut",
+  rightStickLeft: "Stick droit vers la gauche",
 };
 
 export function ControllerSetup<T>({
@@ -107,9 +108,9 @@ export function ControllerSetup<T>({
             <PadDiagram target={step} label={stepLabels[step]} />
             <div className="grid gap-1 text-center">
               <p className="text-sm text-muted-foreground">
-                Step {steps.indexOf(step) + 1} of {steps.length}
+                Étape {steps.indexOf(step) + 1} sur {steps.length}
               </p>
-              <p className="font-heading text-lg font-medium">Press {stepLabels[step]}</p>
+              <p className="font-heading text-lg font-medium">Appuyez sur {stepLabels[step]}</p>
               {setup.device && <p className="text-sm text-muted-foreground break-all">{setup.device}</p>}
               <p className="text-sm text-muted-foreground">{setup.hint}</p>
             </div>
@@ -134,9 +135,9 @@ export function ControllerSetup<T>({
         </main>
         <div className="flex items-center justify-end gap-2 border-t bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button variant="secondary" onClick={onCancel}>
-            Cancel
+            Annuler
           </Button>
-          <Button onClick={skip}>Skip</Button>
+          <Button onClick={skip}>Passer</Button>
         </div>
       </div>
     </Screen>,
