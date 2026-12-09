@@ -89,7 +89,6 @@ function LibraryGamePage({
   );
 }
 
-// Opening a game moves it from Recently played to the Continue card, so the game page shrinks back into the card.
 const backTile = (game: Game, tile: string) => (tile === tileName("recent", game.path) ? tileName("continue", game.path) : tile);
 
 const withAttribute = (attribute: string, value: string) =>
@@ -173,8 +172,6 @@ export function Home({
     }
   };
 
-  // Before the view transition snapshots the new screen, so the art it shares is on screen.
-  // The document scrolls, so a screen would otherwise open at the last one's scroll position.
   useLayoutEffect(() => {
     if (screen.name !== "library") {
       window.scrollTo(0, 0);
@@ -223,7 +220,7 @@ export function Home({
         <PadNavigation input={input} />
         <Welcome
           systems={systems}
-          onReady={() => setToast("Your games folder is ready")}
+          onReady={() => setToast("Votre dossier de jeux est prêt")}
           onImport={(from) => navigate("forward", () => setFolderImport({ from }))}
         />
       </>
@@ -234,9 +231,9 @@ export function Home({
     try {
       await syncedGamePageHost.deleteGame(gamesFolder.folder, game.path);
       await refresh();
-      setToast(`Deleted ${game.name}`);
+      setToast(`${game.name} a été supprimé`);
     } catch (reason) {
-      setToast(`Couldn't delete ${game.name}. ${reason}`);
+      setToast(`Impossible de supprimer ${game.name}. ${reason}`);
     }
     unhide(game.path);
   };
@@ -297,10 +294,10 @@ export function Home({
                   cover={screen.cover}
                   unsupported={unsupportedBy(screen.game.system)}
                   onPlay={(start, game = screen.game, cover) => play(game, start, cover)}
-                  onCreated={(game) => setToast(hackBoxArt.withAddBoxArt(`Created ${game.name}`, game))}
+                  onCreated={(game) => setToast(hackBoxArt.withAddBoxArt(`${game.name} a été créé`, game))}
                   onDownloaded={(game) => setScreen({ ...screen, game })}
                   onGone={(game) => {
-                    setToast(`Removed ${game.name} from this device`);
+                    setToast(`${game.name} a été retiré de cet appareil`);
                     closeGame();
                   }}
                   onDelete={(game, library) => void deleteGame(game, library)}
