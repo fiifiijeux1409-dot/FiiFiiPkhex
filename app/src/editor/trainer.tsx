@@ -1,3 +1,4 @@
+
 import { useId, useState, type ComponentProps } from "react";
 import { useTrainer } from "@pkhex-everywhere/react";
 import type { TrainerGender } from "@pkhex-everywhere/engine";
@@ -67,7 +68,7 @@ function Trainer() {
     <div className="grid max-w-md gap-6 p-4">
       {error && <p className="text-sm text-destructive">{error}</p>}
       <Field
-        label="Name"
+        label="Nom"
         value={trainer.name}
         maxLength={trainer.maxNameLength}
         autoComplete="off"
@@ -77,7 +78,7 @@ function Trainer() {
       {trainer.gender !== null && (
         <div className="grid gap-2">
           <span id={genderId} className="text-sm font-medium">
-            Gender
+            Genre
           </span>
           <ToggleGroup
             type="single"
@@ -87,14 +88,14 @@ function Trainer() {
             onValueChange={(gender) => gender && void attempt(setGender(gender as TrainerGender))}
             className="justify-start"
           >
-            <ToggleGroupItem value="male">Male</ToggleGroupItem>
-            <ToggleGroupItem value="female">Female</ToggleGroupItem>
+            <ToggleGroupItem value="male">Masculin</ToggleGroupItem>
+            <ToggleGroupItem value="female">Féminin</ToggleGroupItem>
           </ToggleGroup>
         </div>
       )}
       {trainer.money !== null && (
         <Field
-          label="Money"
+          label="Argent"
           value={String(trainer.money)}
           type="number"
           inputMode="numeric"
@@ -108,4 +109,4 @@ function Trainer() {
   );
 }
 
-export const trainerPage: Page = { title: "Trainer", content: <Trainer /> };
+export const trainerPage: Page = { title: "Dresseur", content: <Trainer /> };
