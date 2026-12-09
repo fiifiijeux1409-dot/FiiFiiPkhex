@@ -1,3 +1,4 @@
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, FileUp, Gift, TriangleAlert, X } from "lucide-react";
 import { useEngine, useLoadedGame, useMysteryGift, useQuery } from "@pkhex-everywhere/react";
@@ -34,10 +35,10 @@ type Filter = "pokemon" | "item";
 const errorCode = (reason: unknown) => (reason as { code?: ErrorCode } | null)?.code;
 
 const failures: Partial<Record<ErrorCode, string>> = {
-  unparseable: "That file isn't a Wonder Card",
-  "wrong-generation": "That card is for another generation",
-  "not-supported": "That card doesn't go in the album",
-  "no-slot": "Eight gifts already wait for the delivery person. Collect one in the game first.",
+  unparseable: "Ce fichier n'est pas une carte miracle.",
+  "wrong-generation": "Cette carte appartient à une autre génération.",
+  "not-supported": "Cette carte ne peut pas être ajoutée à l'album.",
+  "no-slot": "Huit cadeaux attendent déjà le livreur. Récupère-en un dans le jeu avant de continuer.",
 };
 
 const failure = (reason: unknown) => {
@@ -65,7 +66,7 @@ function Tags({ language, received }: { language: string | null; received?: bool
   return (
     <span className="flex flex-wrap gap-1">
       {language && <Badge variant="outline">{language}</Badge>}
-      {received && <Badge variant="secondary">Received</Badge>}
+      {received && <Badge variant="secondary">Reçu</Badge>}
     </span>
   );
 }
@@ -81,12 +82,12 @@ function AlbumCard({ card, slot, onRemove }: { card: WonderCardEntry; slot: numb
         <span className="break-words">{card.title}</span>
         <Tags language={card.language} />
       </span>
-      <Button variant="ghost" size="icon" aria-label={`Remove ${card.title}`} onClick={() => setConfirming(true)}>
+      <Button variant="ghost" size="icon" aria-label={`Supprimer ${card.title}`} onClick={() => setConfirming(true)}>
         <X />
       </Button>
       <ConfirmDialog
-        title={`Remove ${card.title}?`}
-        action="Remove"
+        title={`Supprimer ${card.title} ?`}
+        action="Supprimer"
         destructive
         open={confirming}
         onConfirm={() => {
@@ -95,7 +96,7 @@ function AlbumCard({ card, slot, onRemove }: { card: WonderCardEntry; slot: numb
         }}
         onCancel={() => setConfirming(false)}
       >
-        A gift you haven't collected goes with it. The cards after it move up.
+        Le cadeau que tu n'as pas encore récupéré sera également supprimé. Les cartes suivantes prendront sa place.
       </ConfirmDialog>
     </li>
   );
@@ -117,22 +118,22 @@ function Album() {
     <section aria-labelledby={titleId} className="grid gap-3 p-4 pb-0">
       <div className="grid gap-0.5">
         <h2 id={titleId} className="font-heading font-medium">
-          In the save
+          Dans la sauvegarde
         </h2>
         {(full || error) && (
           <p role="status" className={cn("text-sm", error ? "text-destructive" : "text-muted-foreground")}>
-            {error ?? "The album is full. A new card replaces one."}
+            {error ?? "L'album est plein. Une nouvelle carte remplacera l'une des cartes existantes."}
           </p>
         )}
       </div>
       {cards.length ? (
-        <ul aria-label="Cards" className="rounded-lg border">
+        <ul aria-label="Cartes" className="rounded-lg border">
           {cards.map(({ index, card }) => (
             <AlbumCard key={index} card={card} slot={index} onRemove={removeAt} />
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No cards yet.</p>
+        <p className="text-sm text-muted-foreground">Aucune carte pour le moment.</p>
       )}
     </section>
   );
@@ -167,16 +168,16 @@ function PreviewDetails({ preview }: { preview: WonderCardPreview }) {
         <div className="grid min-w-0 flex-1 gap-1 text-sm">
           {pokemon && (
             <span className="font-medium break-words">
-              {pokemon.species} · Lv. {pokemon.level}
+              {pokemon.species} · Niv. {pokemon.level}
             </span>
           )}
           {pokemon && pokemon.form.id !== 0 && <span>{pokemon.form.name}</span>}
           {item && <span className="font-medium break-words">{item.name}</span>}
-          {!pokemon && !item && <span className="text-muted-foreground">Not a Pokémon or an item</span>}
+          {!pokemon && !item && <span className="text-muted-foreground">Ni un Pokémon ni un objet</span>}
           {(pokemon?.isEgg || pokemon?.isShiny || preview.language) && (
             <span className="flex flex-wrap gap-1">
-              {pokemon?.isEgg && <Badge variant="outline">Egg</Badge>}
-              {pokemon?.isShiny && <Badge variant="outline">Shiny</Badge>}
+              {pokemon?.isEgg && <Badge variant="outline">Œuf</Badge>}
+              {pokemon?.isShiny && <Badge variant="outline">Chromatique</Badge>}
               {preview.language && <Badge variant="outline">{preview.language}</Badge>}
             </span>
           )}
@@ -185,7 +186,7 @@ function PreviewDetails({ preview }: { preview: WonderCardPreview }) {
       {!preview.known && (
         <Alert>
           <TriangleAlert />
-          <AlertTitle>Not a known event</AlertTitle>
+          <AlertTitle>Événement non répertorié</AlertTitle>
         </Alert>
       )}
     </div>
@@ -198,12 +199,12 @@ function PreviewDialog({ preview, onReview, onCancel }: { preview?: WonderCardPr
       <AlertDialogContent onOverlayClick={onCancel}>
         <AlertDialogHeader>
           <AlertDialogTitle>{preview?.title}</AlertDialogTitle>
-          <AlertDialogDescription>The card goes in the album, and you collect its gift in the game.</AlertDialogDescription>
+          <AlertDialogDescription>La carte sera ajoutée à l'album. Tu pourras ensuite récupérer son cadeau dans le jeu.</AlertDialogDescription>
         </AlertDialogHeader>
         {preview && <PreviewDetails preview={preview} />}
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onReview}>Review</AlertDialogAction>
+          <AlertDialogCancel>Annuler</AlertDialogCancel>
+          <AlertDialogAction onClick={onReview}>Vérifier</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -248,7 +249,7 @@ function Events({ file }: { file?: Uint8Array }) {
       return picked ? previewFile(picked.bytes) : undefined;
     });
 
-  // Once per page: StrictMode reruns the effect, and the preview mustn't come back after Review closes.
+  // Une seule ouverture par page : StrictMode relance l'effet et l'aperçu ne doit pas réapparaître après sa fermeture.
   const opened = useRef(false);
   useEffect(() => {
     if (!file || opened.current) return;
@@ -264,19 +265,19 @@ function Events({ file }: { file?: Uint8Array }) {
 
   return (
     <>
-      <h2 className="px-4 pt-6 font-heading font-medium">Events</h2>
+      <h2 className="px-4 pt-6 font-heading font-medium">Événements</h2>
       <div className="sticky top-0 z-10 grid gap-2 bg-background p-4">
         <div className="flex gap-2">
           <Input
             type="search"
-            aria-label="Search events"
-            placeholder="Search"
+            aria-label="Rechercher des événements"
+            placeholder="Rechercher"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
           <Button variant="outline" disabled={busy} onClick={pickFile}>
             <FileUp />
-            From a file
+            Depuis un fichier
           </Button>
         </div>
         <ToggleGroup
@@ -288,7 +289,7 @@ function Events({ file }: { file?: Uint8Array }) {
           className="justify-start"
         >
           <ToggleGroupItem value="pokemon">Pokémon</ToggleGroupItem>
-          <ToggleGroupItem value="item">Item</ToggleGroupItem>
+          <ToggleGroupItem value="item">Objets</ToggleGroupItem>
         </ToggleGroup>
         {error && (
           <p role="status" className="text-sm text-destructive">
@@ -297,8 +298,8 @@ function Events({ file }: { file?: Uint8Array }) {
         )}
       </div>
       <div className="px-4 pb-4">
-        {!shown.length && <p className="text-sm text-muted-foreground">{events.length ? "Nothing matches." : "No events for this game."}</p>}
-        <ul aria-label="Events" className={cn("rounded-lg", shown.length > 0 && "border")}>
+        {!shown.length && <p className="text-sm text-muted-foreground">{events.length ? "Aucun résultat correspondant." : "Aucun événement pour ce jeu."}</p>}
+        <ul aria-label="Événements" className={cn("rounded-lg", shown.length > 0 && "border")}>
           {shown.map((event, index) => (
             <li key={event.id} className={cn(index > 0 && "border-t")}>
               <EventRow event={event} disabled={busy} onPick={() => pickEvent(event.id)} />
@@ -328,14 +329,14 @@ function Review({ source, preview, home }: { source: Source; preview: WonderCard
   const [replace, setReplace] = useState("");
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string>();
-  // The insert changes the album while the page closes, so it keeps showing the album it reviewed.
+  // L'insertion modifie l'album pendant la fermeture de la page : on conserve donc l'album affiché lors de la vérification.
   const [reviewed, setReviewed] = useState<GiftAlbum>();
   const inserted = useRef(false);
   const album = reviewed ?? gift.album;
   const free = album.slots.find((slot) => !slot.card)?.index;
   const slot = free ?? (replace ? Number(replace) : undefined);
   const replaced = slot === undefined ? undefined : album.slots[slot].card;
-  const where = game?.generation === 4 ? "any Poké Mart" : "any Pokémon Center";
+  const where = game?.generation === 4 ? "dans n'importe quelle boutique Pokémon" : "dans n'importe quel Centre Pokémon";
 
   const add = async () => {
     if (slot === undefined) return;
@@ -365,7 +366,7 @@ function Review({ source, preview, home }: { source: Source; preview: WonderCard
         {free === undefined && (
           <section aria-labelledby={titleId} className="grid gap-2">
             <h2 id={titleId} className="text-sm font-medium">
-              The album is full. Pick a card to replace.
+              L'album est plein. Choisis une carte à remplacer.
             </h2>
             <ToggleGroup
               type="single"
@@ -402,27 +403,27 @@ function Review({ source, preview, home }: { source: Source; preview: WonderCard
           <CardContent className="grid gap-3">
             {slot !== undefined && (
               <div className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] gap-x-3">
-                <span className="break-words text-muted-foreground">Slot {slot + 1}</span>
+                <span className="break-words text-muted-foreground">Emplacement {slot + 1}</span>
                 <span className="grid min-w-0">
                   <span className="break-words">
-                    {replaced?.title ?? "Empty"} → {preview.title}
+                    {replaced?.title ?? "Vide"} → {preview.title}
                   </span>
-                  <span className="break-words text-xs text-muted-foreground">Collect the gift from the delivery person in {where}</span>
+                  <span className="break-words text-xs text-muted-foreground">Récupère le cadeau auprès du livreur {where}.</span>
                 </span>
               </div>
             )}
             {album.unlocked === false && (
-              <p className={cn(slot !== undefined && "border-t pt-3")}>Also unlocks Mystery Gift in the menu</p>
+              <p className={cn(slot !== undefined && "border-t pt-3")}>Débloque également le Cadeau Mystère dans le menu.</p>
             )}
           </CardContent>
         </Card>
       </div>
       <BottomBar className="mt-auto justify-end gap-2">
         <Button size="lg" variant="outline" disabled={adding} onClick={home.closeAbove}>
-          Back
+          Retour
         </Button>
         <Button size="lg" disabled={slot === undefined || adding} onClick={() => void add()}>
-          Add card
+          Ajouter la carte
         </Button>
       </BottomBar>
     </div>
@@ -430,9 +431,9 @@ function Review({ source, preview, home }: { source: Source; preview: WonderCard
 }
 
 function reviewPage(source: Source, preview: WonderCardPreview, home: Nav): Page {
-  return { title: "Review card", content: <Review source={source} preview={preview} home={home} /> };
+  return { title: "Vérifier la carte", content: <Review source={source} preview={preview} home={home} /> };
 }
 
 export function mysteryGiftPage(file?: Uint8Array): Page {
-  return { title: "Mystery Gift", sidebar: true, content: <MysteryGift file={file} /> };
+  return { title: "Cadeau Mystère", sidebar: true, content: <MysteryGift file={file} /> };
 }
