@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Toast, useToast } from "@/components/Toast";
 import {
@@ -24,14 +25,14 @@ function SetupNotice({ pad, onSetUp, onDismiss }: { pad: SetupPad; onSetUp(): vo
     <AlertDialog open onOpenChange={(open) => !open && onDismiss()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Set up this controller?</AlertDialogTitle>
+          <AlertDialogTitle>Configurer cette manette ?</AlertDialogTitle>
           <AlertDialogDescription className="break-all">{pad.id}</AlertDialogDescription>
-          <AlertDialogDescription>The app can't read its buttons until you set it up.</AlertDialogDescription>
+          <AlertDialogDescription>L'application ne peut pas reconnaître ses boutons tant que vous ne l'avez pas configurée.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Not now</AlertDialogCancel>
-          {/* AlertDialogAction would also close through onOpenChange and count as dismissing. */}
-          <Button onClick={onSetUp}>Set up</Button>
+          <AlertDialogCancel>Pas maintenant</AlertDialogCancel>
+          {/* AlertDialogAction fermerait aussi la fenêtre via onOpenChange et compterait comme un abandon. */}
+          <Button onClick={onSetUp}>Configurer</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -69,7 +70,7 @@ export function PadSetupPrompt({
     });
   }, [input, dismissed, listening, busy]);
 
-  // A dialog opened by onPrompt in the same commit as the notice would hide the notice from screen readers.
+  // Une fenêtre ouverte par onPrompt dans la même mise à jour masquerait l'avis aux lecteurs d'écran.
   useEffect(() => {
     if (!pressed) return;
     setNotice(pressed);
@@ -104,13 +105,13 @@ export function PadSetupPrompt({
             close();
             try {
               await save(withPad(current(), settingUp.id, calibration));
-              setToast("Saved");
+              setToast("Enregistré");
             } catch (reason) {
               setToast(String(reason));
             }
           }}
           onCancel={() => {
-            // Otherwise the next press on the pad brings the notice straight back.
+            // Sinon, le prochain appui sur la manette ferait réapparaître immédiatement l'avis.
             dismissed.add(settingUp.id);
             close();
           }}
