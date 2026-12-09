@@ -1,3 +1,4 @@
+
 import { useEffect, useId, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useBack } from "@/back/back";
@@ -34,11 +35,11 @@ export type Mode = "save" | "load";
 export async function loadSlot(host: StatesHost, folder: string, path: string, slot: number): Promise<StateMessage> {
   try {
     await host.loadState(folder, path, slot);
-    return { message: `Loaded slot ${slot}`, undoable: true };
+    return { message: `Emplacement ${slot} chargé`, undoable: true };
   } catch (error) {
     return {
       message:
-        String(error) === REJECTED ? `Slot ${slot} can't be loaded. It may come from an older version of the app.` : String(error),
+        String(error) === REJECTED ? `Impossible de charger l’emplacement ${slot}. Il provient peut-être d’une ancienne version de l’application.` : String(error),
     };
   }
 }
@@ -48,7 +49,7 @@ export async function undoLoad(host: StatesHost, folder: string, path: string): 
     await host.undoLoadState(folder, path);
   } catch (error) {
     console.error(error);
-    return { message: "Couldn't undo the load." };
+    return { message: "Impossible d’annuler le chargement." };
   }
 }
 
@@ -146,12 +147,12 @@ function Tile({
           )}
         </span>
         <span className="flex flex-wrap items-baseline justify-between gap-x-2 px-3 py-2 text-left">
-          <span className="font-medium">Slot {slot}</span>
-          <span className="text-xs text-muted-foreground">{saved ? when(new Date(saved.savedAt), now) : "Empty"}</span>
+          <span className="font-medium">Emplacement {slot}</span>
+          <span className="text-xs text-muted-foreground">{saved ? when(new Date(saved.savedAt), now) : "Vide"}</span>
         </span>
         {saved && !saved.loadable && (
           <span className="px-3 pb-2 text-left text-xs text-muted-foreground">
-            Saved with a different version. Update pkhemu on both devices to load it.
+            Enregistré avec une autre version. Mettez à jour FiiFiiMon sur les deux appareils pour pouvoir le charger.
           </span>
         )}
       </Button>
@@ -161,7 +162,7 @@ function Tile({
           data-focus-left={tileId}
           variant="secondary"
           size="icon-sm"
-          aria-label={`Delete slot ${slot}`}
+          aria-label={`Supprimer l’emplacement ${slot}`}
           disabled={busy}
           className="absolute top-1.5 right-1.5"
           onClick={onDelete}
@@ -272,7 +273,7 @@ export function SlotGrid({
   return (
     <div className="fixed inset-0 px-safe pb-safe z-20 overflow-y-auto bg-background">
       {input && <PadNavigation input={input} />}
-      <ScreenHeader title={mode === "save" ? "Save state" : "Load state"} onBack={back} />
+      <ScreenHeader title={mode === "save" ? "Enregistrer un état" : "Charger un état"} onBack={back} />
       <main className="mx-auto max-w-5xl p-4">
         {states && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" onKeyDown={moveFocusWithArrows}>
@@ -303,36 +304,36 @@ export function SlotGrid({
       </main>
       {asking?.deleting ? (
         <ConfirmDialog
-          title={`Delete slot ${asking.slot}?`}
-          action="Delete"
+          title={`Supprimer l’emplacement ${asking.slot} ?`}
+          action="Supprimer"
           destructive
           open={!!confirming}
           onConfirm={confirm}
           onCancel={() => setConfirming(undefined)}
-          // The trash button focus would go back to is about to go away with the slot.
+          // Le focus du bouton de suppression reviendrait vers un élément qui va disparaître avec l’emplacement.
           onCloseAutoFocus={(event) => focusAfterDelete.current !== undefined && event.preventDefault()}
         >
-          Its state from {when(new Date(asking.saved.savedAt), now)} goes away. Backups keep save files, not states.
+          L’état enregistré le {when(new Date(asking.saved.savedAt), now)} sera supprimé. Les copies de sauvegarde conservent les fichiers de sauvegarde, pas les états.
         </ConfirmDialog>
       ) : mode === "save" ? (
         <ConfirmDialog
-          title={`Overwrite slot ${asking?.slot}?`}
-          action="Overwrite"
+          title={`Remplacer l’emplacement ${asking?.slot} ?`}
+          action="Remplacer"
           open={!!confirming}
           onConfirm={confirm}
           onCancel={() => setConfirming(undefined)}
         >
-          Slot {asking?.slot} holds a state from {asking && when(new Date(asking.saved.savedAt), now)}. Saving here replaces it.
+          L’emplacement {asking?.slot} contient un état datant du {asking && when(new Date(asking.saved.savedAt), now)}. L’enregistrement ici le remplacera.
         </ConfirmDialog>
       ) : (
         <ConfirmDialog
-          title={`Load slot ${asking?.slot}?`}
-          action="Load"
+          title={`Charger l’emplacement ${asking?.slot} ?`}
+          action="Charger"
           open={!!confirming}
           onConfirm={confirm}
           onCancel={() => setConfirming(undefined)}
         >
-          {'This replaces where you are now. To go back, pick "Undo load state" in the pause menu.'}
+          {'Cette action remplace votre progression actuelle. Pour revenir en arrière, utilisez « Annuler le chargement de l’état » dans le menu Pause.'}
         </ConfirmDialog>
       )}
     </div>
@@ -363,7 +364,7 @@ export function StatesScreen({
     if (mode === "load") return onDone(await loadSlot(host, folder, path, slot));
     try {
       await host.saveState(slot);
-      onDone({ message: `Saved to slot ${slot}` });
+      onDone({ message: `Enregistré dans l’emplacement ${slot}` });
     } catch (error) {
       onDone({ message: String(error) });
     }
