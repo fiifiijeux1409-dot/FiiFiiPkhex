@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useEngine } from "@pkhex-everywhere/react";
 import { gameTitle } from "@/game-page/details";
@@ -11,7 +12,7 @@ export type RomNameHost = { romGameName(folder: string, path: string): Promise<s
 
 const noPartners: Partner[] = [];
 
-// Summaries load other saves into the engine, so they pause while a transfer holds it.
+// Les résumés chargent d’autres sauvegardes dans le moteur : leur chargement est suspendu pendant un transfert.
 export function useTransferPartners(
   host: SaveSummaryHost & RomNameHost,
   folder: string,
