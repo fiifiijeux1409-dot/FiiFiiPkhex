@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { WithSkeleton } from "@/components/WithSkeleton";
 import { Button } from "@/components/ui/button";
@@ -51,14 +52,14 @@ export type PatchRomHost = PatchOriginHost & {
 };
 
 const noHost: PatchRomHost = {
-  baseBuild: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  pick: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  bases: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  dropped: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  checkName: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  create: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  patchedFrom: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
-  keepPatchedFrom: () => Promise.reject(new Error("Patching needs a PatchRomProvider")),
+  baseBuild: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  pick: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  bases: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  dropped: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  checkName: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  create: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  patchedFrom: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
+  keepPatchedFrom: () => Promise.reject(new Error("L'application de patches nécessite un PatchRomProvider")),
 };
 
 const PatchRomContext = createContext<PatchRomHost>(noHost);
@@ -71,7 +72,7 @@ export function usePatchRom(): PatchRomHost {
   return useContext(PatchRomContext);
 }
 
-const unknownFormat = "This isn't an IPS, UPS, BPS or xdelta patch.";
+const unknownFormat = "Ce fichier n'est pas un patch IPS, UPS, BPS ou xdelta.";
 
 const isFailure = (reason: unknown): reason is PatchFailure => typeof reason === "object" && reason !== null && "kind" in reason;
 
@@ -82,18 +83,18 @@ function failureMessage(reason: unknown, system?: System) {
   switch (reason.kind) {
     case "wrongBase":
       return reason.expectedCrc32 === null
-        ? "This patch is for a different ROM."
-        : `This patch is for a different ROM, one with CRC32 ${crc32Hex(reason.expectedCrc32)}.`;
+        ? "Ce patch est prévu pour une autre ROM."
+        : `Ce patch est prévu pour une autre ROM, avec le CRC32 ${crc32Hex(reason.expectedCrc32)}.`;
     case "unknownFormat":
       return unknownFormat;
     case "malformed":
-      return "The patch file is damaged.";
+      return "Le fichier patch est endommagé.";
     case "tooBig":
-      return system ? `The patched ROM would be bigger than a ${systemNames[system]} cartridge.` : "The patched ROM would be too big.";
+      return system ? `La ROM modifiée serait trop volumineuse pour une cartouche ${systemNames[system]}.` : "La ROM modifiée serait trop volumineuse.";
     case "nameTaken":
-      return `A game with this name is already in the ${system} folder.`;
+      return `Un jeu portant ce nom existe déjà dans le dossier ${system}.`;
     case "badName":
-      return "A file can't have this name.";
+      return "Ce nom de fichier n'est pas autorisé.";
     case "failed":
       return reason.message;
   }
@@ -113,8 +114,8 @@ type NameCheck = { name: string; base: string; problem?: string };
 type Bases = { checked: boolean; games: Game[]; needs?: PatchNeeds | null };
 
 function noneFit(needs?: PatchNeeds | null) {
-  if (!needs) return "None of your games fit this patch.";
-  return `None of your games fit this patch. It needs ${needs.build ?? `the ROM with CRC32 ${crc32Hex(needs.crc32)}`}.`;
+  if (!needs) return "Aucun de tes jeux ne correspond à ce patch.";
+  return `Aucun de tes jeux ne correspond à ce patch. Il nécessite ${needs.build ?? `la ROM avec le CRC32 ${crc32Hex(needs.crc32)}`}.`;
 }
 
 function BasePicker({
@@ -135,7 +136,7 @@ function BasePicker({
   return (
     <>
       {!bases.checked && (
-        <p className="text-muted-foreground">This patch can't be checked against your games. Make sure you choose the one it asks for.</p>
+        <p className="text-muted-foreground">Impossible de vérifier ce patch avec tes jeux. Assure-toi de choisir la ROM demandée.</p>
       )}
       {bases.games.length === 0 ? (
         <>
@@ -143,7 +144,7 @@ function BasePicker({
           {onAddGame && (
             <Button variant="outline" disabled={adding} aria-busy={adding || undefined} onClick={onAddGame}>
               {adding && <Spinner />}
-              Add game
+              Ajouter un jeu
             </Button>
           )}
         </>
@@ -328,13 +329,13 @@ export function PatchRomDialog({
         className="data-dropping:ring-2 data-dropping:ring-primary"
       >
         <DialogHeader>
-          <DialogTitle>Patch ROM</DialogTitle>
-          <DialogDescription>{opened ? "Creates a new game. The base stays as it is." : "Creates a new game. This one stays as it is."}</DialogDescription>
+          <DialogTitle>Modifier une ROM</DialogTitle>
+          <DialogDescription>{opened ? "Crée un nouveau jeu. La ROM d'origine reste intacte." : "Crée un nouveau jeu. Celui-ci reste intact."}</DialogDescription>
         </DialogHeader>
         {opened ? (
           <div className="grid gap-2">
             <p id={baseId} className="text-muted-foreground">
-              Base ROM
+              ROM d'origine
             </p>
             <WithSkeleton loading={bases === undefined} skeleton={<Skeleton className="h-9 w-full" />}>
               {bases && (
@@ -351,7 +352,7 @@ export function PatchRomDialog({
           </div>
         ) : (
           <div className="grid gap-1">
-            <p className="text-muted-foreground">Base ROM</p>
+            <p className="text-muted-foreground">ROM d'origine</p>
             <WithSkeleton loading={build === undefined} skeleton={<Skeleton className="h-5 w-32" />}>
               <p className="font-medium">{baseLabel}</p>
             </WithSkeleton>
@@ -362,12 +363,12 @@ export function PatchRomDialog({
             <p className="text-muted-foreground">Patch</p>
           ) : (
             <Button variant="outline" disabled={creating} onClick={() => void choose(() => host.pick())}>
-              Choose patch file
+              Choisir un fichier patch
             </Button>
           )}
           {patch && <p className="break-all text-muted-foreground">{patch.name}</p>}
           {!opened && patch?.format && !patch.baseChecked && (
-            <p className="text-muted-foreground">This patch can't be checked against this ROM. Make sure it's the one the patch asks for.</p>
+            <p className="text-muted-foreground">Impossible de vérifier ce patch avec cette ROM. Assure-toi qu'il s'agit bien de celle demandée par le patch.</p>
           )}
           {patch && !patch.format && (
             <p role="alert" className="text-destructive">
@@ -376,7 +377,7 @@ export function PatchRomDialog({
           )}
         </div>
         <div className="grid gap-2">
-          <Label htmlFor={nameId}>Name</Label>
+          <Label htmlFor={nameId}>Nom du nouveau jeu</Label>
           <Input
             id={nameId}
             value={name}
@@ -393,11 +394,10 @@ export function PatchRomDialog({
         )}
         <DialogFooter>
           <Button variant="secondary" disabled={working} onClick={close}>
-            Cancel
+            Annuler
           </Button>
           <Button disabled={!canCreate} aria-busy={creating || undefined} onClick={() => void create()}>
-            {creating && <Spinner />}
-            Create
+            Créer
           </Button>
         </DialogFooter>
       </DialogContent>
