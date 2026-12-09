@@ -1,3 +1,4 @@
+
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { ArchiveRestore, ArrowLeftRight, ChevronLeft, CircleAlert, FolderOpen, History, Pencil, Play } from "lucide-react";
 import type { FormatEntry } from "@pkhex-everywhere/engine";
@@ -106,7 +107,7 @@ function useUpdateVersion(host: GamePageHost, folder: string, game: Game, reload
     };
   }, [host, folder, game.path, game.system, game.cloudOnly, reload]);
 
-  return update?.path === game.path && update.version !== null ? `Update v${update.version}` : undefined;
+  return update?.path === game.path && update.version !== null ? `Mise à jour v${update.version}` : undefined;
 }
 
 export type Details = { resume: boolean; screenshot?: string; played?: string; slot?: number; states: SavedState[] };
@@ -119,7 +120,7 @@ function useDetails(host: GamePageHost, folder: string, path: string, reload: nu
     let current = true;
     setLoading(true);
     (async () => {
-      // Waits for the resume state a game just quit is still writing, which also closes its play session.
+      // Attend que l'état de reprise soit enregistré après la fermeture du jeu.
       const resume = await host.hasResumeState(folder, path).catch(() => false);
       const [preview, info, history, states] = await Promise.all([
         resume ? host.resumePreview(folder, path).catch(() => null) : null,
@@ -178,11 +179,11 @@ export function Hero({
   const backdrop = boxArt.url ?? screenshot;
   const screens = dualScreens[game.system];
   const heroArt = boxArt.url ? (
-    <img src={boxArt.url} alt="Box art" className="mx-auto max-h-72 max-w-full rounded-md object-contain shadow-2xl" />
+    <img src={boxArt.url} alt="Jaquette du jeu" className="mx-auto max-h-72 max-w-full rounded-md object-contain shadow-2xl" />
   ) : screens ? (
     screenshot && (
       <Crossfade value={screenshot}>
-        <TopScreen src={screenshot} screens={screens} alt="Where you left off" className="mx-auto w-full max-w-md rounded-md shadow-2xl" />
+        <TopScreen src={screenshot} screens={screens} alt="Dernière position dans le jeu" className="mx-auto w-full max-w-md rounded-md shadow-2xl" />
       </Crossfade>
     )
   ) : (
@@ -190,7 +191,7 @@ export function Hero({
       <Crossfade value={screenshot}>
         <img
           src={screenshot}
-          alt="Where you left off"
+          alt="Dernière position dans le jeu"
           className="mx-auto w-full max-w-md rounded-md shadow-2xl [image-rendering:pixelated]"
         />
       </Crossfade>
@@ -217,7 +218,7 @@ export function Hero({
       )}
       <div className="grid gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="flex justify-between">
-          <Button variant="ghost" size="icon" aria-label="Back" onClick={onBack} className="hover:bg-white/15 hover:text-white">
+          <Button variant="ghost" size="icon" aria-label="Retour" onClick={onBack} className="hover:bg-white/15 hover:text-white">
             <ChevronLeft />
           </Button>
           {menu}
@@ -245,13 +246,13 @@ export function Hero({
                   {syncLine}
                 </p>
                 <Button variant="secondary" size="sm" className="mt-1 justify-self-start" onClick={onResolve}>
-                  Choose version
+                  Choisir la version
                 </Button>
               </>
             ) : (
               <p className="text-sm text-(--hero-text)">{syncLine}</p>
             ))}
-          {updating && <p className="text-sm text-(--hero-text)">Updating…</p>}
+          {updating && <p className="text-sm text-(--hero-text)">Mise à jour en cours…</p>}
         </div>
       </div>
     </section>
@@ -271,14 +272,14 @@ function FormatQuestion({
 }) {
   return (
     <>
-      <p className="text-sm text-muted-foreground">Which game is this save from?</p>
+      <p className="text-sm text-muted-foreground">De quel jeu provient cette sauvegarde ?</p>
       {formatChoices(candidates, romPath).map(({ id, name }) => (
         <Button key={id} variant="outline" disabled={disabled} onClick={() => onPick(id)}>
           {name}
         </Button>
       ))}
       <Button variant="outline" disabled={disabled} onClick={() => onPick(originalGame)}>
-        The original game
+        Le jeu d’origine
       </Button>
     </>
   );
@@ -318,7 +319,7 @@ function SaveCard({
   return (
     <section aria-labelledby={headingId} className="relative grid content-start gap-3 rounded-xl border p-4">
       <h2 id={headingId} className={sectionHeading}>
-        Save
+        Sauvegarde
       </h2>
       <div className="absolute top-2 right-2">
         <ExportMenu file={file} />
@@ -335,12 +336,12 @@ function SaveCard({
           </TrainerAndParty>
           <Button variant="outline" disabled={updating} onClick={onEdit}>
             <Pencil />
-            Edit save
+            Modifier la sauvegarde
           </Button>
           {canTransfer && (
             <Button ref={transferButton} variant="outline" disabled={updating} onClick={onTransfer}>
               <ArrowLeftRight />
-              Transfer Pokémon
+              Transférer des Pokémon
             </Button>
           )}
         </>
@@ -348,7 +349,7 @@ function SaveCard({
       {hasBackups && (
         <Button ref={backupsButton} variant="outline" disabled={updating} onClick={onBackups}>
           <ArchiveRestore />
-          Backups
+          Copies de sauvegarde
         </Button>
       )}
     </section>
@@ -442,7 +443,7 @@ export function GamePage({
 
   const currentSaveFiles = async (): Promise<ExportedFile[]> => {
     const files = await host.readSaveFiles(folder, game.path);
-    if (!files.length) throw new Error("No save yet");
+    if (!files.length) throw new Error("Aucune sauvegarde disponible");
     return files.map((file) => ({ bytes: new Uint8Array(file.bytes), fileName: `${game.name}.${file.extension}` }));
   };
   const [exportFile, exportToast] = useExportFile();
@@ -464,14 +465,14 @@ export function GamePage({
   const openEditor = () => navigate("forward", () => setEditing(true));
   const editSave = async () => {
     const found = await findUnsavedPlay(host, folder, game.path);
-    if (found) setWarning({ ...found, consequence: "Editing starts from the save.", go: openEditor });
+    if (found) setWarning({ ...found, consequence: "La modification utilisera la dernière sauvegarde enregistrée.", go: openEditor });
     else openEditor();
   };
 
   const openTransfer = () => navigate("forward", () => setTransferring(partners));
   const transfer = async () => {
     const found = await findUnsavedPlay(host, folder, game.path);
-    if (found) setWarning({ ...found, consequence: "Transferring starts from the save.", go: openTransfer });
+    if (found) setWarning({ ...found, consequence: "Le transfert utilisera la dernière sauvegarde enregistrée.", go: openTransfer });
     else openTransfer();
   };
 
@@ -530,7 +531,7 @@ export function GamePage({
     const found = await findUnsavedPlay(host, folder, game.path);
     if (picking.current !== backup) return;
     picking.current = undefined;
-    if (found) setWarning({ ...found, consequence: "Restoring a backup drops the resume point.", go: () => void restore(backup) });
+    if (found) setWarning({ ...found, consequence: "La restauration d'une copie supprimera le point de reprise.", go: () => void restore(backup) });
     else setConfirmingRestore(backup);
   };
 
@@ -541,7 +542,7 @@ export function GamePage({
 
   const chooseCart = async (cart: string | null) => {
     const found = await findUnsavedPlay(host, folder, game.path);
-    if (found) setWarning({ ...found, consequence: "Changing the Transfer Pak drops the resume point.", go: () => void changeCart(cart) });
+    if (found) setWarning({ ...found, consequence: "Le changement de Transfer Pak supprimera le point de reprise.", go: () => void changeCart(cart) });
     else await changeCart(cart);
   };
 
@@ -680,7 +681,7 @@ export function GamePage({
             />
             {unsupported ? (
               <p className="p-4 text-sm text-muted-foreground md:px-0">
-                {unsupported === "platform" ? "Not supported on this device yet." : `${systemNames[game.system]} games don't run on this device.`}
+                {unsupported === "platform" ? "Cet appareil n'est pas encore compatible." : `Les jeux ${systemNames[game.system]} ne peuvent pas fonctionner sur cet appareil.`}
               </p>
             ) : details && (
               <div className="grid gap-2 p-4 md:px-0">
@@ -703,7 +704,7 @@ export function GamePage({
                       <History />
                     )}
                     <span className="grid min-w-0 text-left">
-                      Resume
+                      Reprendre
                       {resumedFromSlot && (
                         <Crossfade value={resumedFromSlot}>
                           <span className="truncate text-sm font-normal opacity-80">{resumedFromSlot}</span>
@@ -721,7 +722,7 @@ export function GamePage({
                     onClick={() => onPlay("new")}
                   >
                     <Play />
-                    Start
+                    Démarrer
                   </Button>
                   {details.states.length > 0 && (
                     <Button
@@ -733,7 +734,7 @@ export function GamePage({
                       onClick={() => navigate("forward", () => setShowingStates(true))}
                     >
                       <FolderOpen />
-                      Load a state
+                      Charger un état
                     </Button>
                   )}
                 </div>
