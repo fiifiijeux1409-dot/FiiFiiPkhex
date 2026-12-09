@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronRight, FileUp, Gift, Plus } from "lucide-react";
 import { useBox, useEngine, useLoadedGame, useQuery } from "@pkhex-everywhere/react";
@@ -25,7 +26,8 @@ import { usePokemonFiles } from "./pokemonFile";
 import { pokemonPage } from "./pokemonEditor";
 import { useSeen } from "./useSeen";
 
-// The home page's nav: opening from it replaces every page above home, so the add pages close when the editor opens.
+// La navigation de la page d'accueil : lorsqu'on ouvre une page depuis celle-ci,
+// toutes les pages situées au-dessus sont remplacées et se ferment à l'ouverture de l'éditeur.
 type Home = { open(page: Page): void; closeAsFull(): void };
 
 export const rowClass = "h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-left font-normal whitespace-normal";
@@ -39,7 +41,7 @@ function SpeciesRow({ entry, onPick }: { entry: SpeciesEntry; onPick(): void }) 
         {seen && <PokemonArt pokemon={{ speciesId: entry.id, species: entry.name }} size={10} decorative />}
       </span>
       <span className="min-w-0 flex-1">{entry.name}</span>
-      <span className="text-xs text-muted-foreground">#{entry.id}</span>
+      <span className="text-xs text-muted-foreground">N° {entry.id}</span>
     </Button>
   );
 }
@@ -51,9 +53,9 @@ const noRoom = (reason: unknown) => errorCode(reason) === "box-full" || errorCod
 const wonderCard = /\.(pgt|pcd|wc4|pgf)$/i;
 
 const fileFailures: Partial<Record<ErrorCode, string>> = {
-  unparseable: "That file isn't a Pokémon",
-  "conversion-failed": "That Pokémon can't come into this game",
-  "not-in-game": "This game doesn't have that species",
+  unparseable: "Ce fichier ne contient pas de Pokémon valide.",
+  "conversion-failed": "Ce Pokémon ne peut pas être transféré dans ce jeu.",
+  "not-in-game": "Cette espèce n'existe pas dans ce jeu.",
 };
 
 type UnofficialFile = { bytes: Uint8Array; preview: FilePreview };
@@ -86,7 +88,7 @@ function useAddFromFile(home: Home, onError: (message?: string) => void) {
       if (!file) return;
       if (wonderCard.test(file.name)) {
         if (game?.hasMysteryGift) return setCard(file.bytes);
-        return onError("Wonder Cards only go in Gen 4 and Gen 5 saves.");
+        return onError("Les cartes Cadeau Mystère sont uniquement compatibles avec les sauvegardes de la génération 4 et de la génération 5.");
       }
       const preview = await engine.box.previewFile(file.bytes);
       if (preview.unofficial) return setUnofficial({ bytes: file.bytes, preview });
@@ -114,8 +116,8 @@ function useAddFromFile(home: Home, onError: (message?: string) => void) {
   const dialog = (
     <>
       <ConfirmDialog
-        title="That's a Wonder Card"
-        action="Open in Mystery Gift"
+        title="Il s'agit d'une carte Cadeau Mystère"
+        action="Ouvrir dans Cadeau Mystère"
         open={!!card}
         onConfirm={() => {
           if (card) home.open(mysteryGiftPage(card));
@@ -123,7 +125,7 @@ function useAddFromFile(home: Home, onError: (message?: string) => void) {
         }}
         onCancel={() => setCard(undefined)}
       >
-        It goes in the Mystery Gift album.
+        Cette carte sera ajoutée à l'album Cadeau Mystère.
       </ConfirmDialog>
       <ConfirmAddDialog open={!!unofficial} adding={adding} onAdd={() => unofficial && void confirm(unofficial)} onCancel={() => setUnofficial(undefined)}>
         {pokemon && (
@@ -131,10 +133,10 @@ function useAddFromFile(home: Home, onError: (message?: string) => void) {
             <div className="flex items-center gap-3 rounded-lg border p-3">
               <PokemonArt pokemon={summaryArt(pokemon)} size={14} decorative />
               <span className="min-w-0 flex-1 text-sm font-medium break-words">
-                {pokemon.species} · Lv. {pokemon.level}
+                {pokemon.species} · Niv. {pokemon.level}
               </span>
             </div>
-            <UnofficialAlert destination={game?.version ?? "this game"} legality={legality ?? null} />
+            <UnofficialAlert destination={game?.version ?? "ce jeu"} legality={legality ?? null} />
           </>
         )}
       </ConfirmAddDialog>
@@ -162,8 +164,8 @@ function SpeciesPicker({ home }: { home: Home }) {
         <div className="flex gap-2">
           <Input
             type="search"
-            aria-label="Search species"
-            placeholder="Search"
+            aria-label="Rechercher une espèce"
+            placeholder="Rechercher"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -172,7 +174,7 @@ function SpeciesPicker({ home }: { home: Home }) {
           />
           <Button variant="outline" disabled={fromFile.adding} onClick={fromFile.pick}>
             <FileUp />
-            From a file
+            Depuis un fichier
           </Button>
           {fromFile.dialog}
         </div>
@@ -189,13 +191,13 @@ function SpeciesPicker({ home }: { home: Home }) {
               <span className="flex size-10 shrink-0 items-center justify-center">
                 <Gift />
               </span>
-              <span className="min-w-0 flex-1">Events</span>
+              <span className="min-w-0 flex-1">Événements</span>
               <ChevronRight className="text-muted-foreground" />
             </Button>
           </div>
         )}
-        {!shown.length && <p className="text-sm text-muted-foreground">Nothing matches.</p>}
-        <ul aria-label="Species" className={cn("rounded-lg", shown.length > 0 && "border")}>
+        {!shown.length && <p className="text-sm text-muted-foreground">Aucun résultat.</p>}
+        <ul aria-label="Espèces" className={cn("rounded-lg", shown.length > 0 && "border")}>
           {shown.map((entry, index) => (
             <li key={entry.id} className={cn(index > 0 && "border-t")}>
               <SpeciesRow entry={entry} onPick={() => open(encountersPage(entry, home))} />
@@ -212,13 +214,13 @@ type Encounter = EncounterRow & Partial<Pick<EventRow, "trainerName" | "language
 const levelRange = (row: Encounter) => row.levelRange.replace("-", "–");
 
 const encounterLabel = (row: Encounter) =>
-  `${row.trainerName ? `${row.trainerName} ` : ""}${row.species} · Lv. ${levelRange(row)}`;
+  `${row.trainerName ? `${row.trainerName} ` : ""}${row.species} · Niv. ${levelRange(row)}`;
 
 function EncounterTags({ row, className }: { row: Encounter; className?: string }) {
   if (!row.isEgg && !row.ball && !row.language) return null;
   return (
     <span className={cn("flex flex-wrap gap-1", className)}>
-      {row.isEgg && <Badge variant="outline">Egg</Badge>}
+      {row.isEgg && <Badge variant="outline">Œuf</Badge>}
       {row.ball && <Badge variant="outline">{row.ball}</Badge>}
       {row.language && <Badge variant="outline">{row.language}</Badge>}
     </span>
@@ -233,7 +235,7 @@ function EncounterButton({ row, disabled, onPick }: { row: EncounterRow; disable
     <Button variant="ghost" className={rowClass} disabled={disabled} onClick={onPick}>
       <span className="grid min-w-0 flex-1">
         <span>
-          {row.location} · Lv. {levelRange(row)}
+          {row.location} · Niv. {levelRange(row)}
         </span>
         {form && <span className="text-xs text-muted-foreground">{form}</span>}
       </span>
@@ -259,21 +261,21 @@ function ConfirmAddDialog({
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && !adding && onCancel()}>
       <AlertDialogContent onOverlayClick={() => !adding && onCancel()}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Add this Pokémon?</AlertDialogTitle>
+          <AlertDialogTitle>Ajouter ce Pokémon ?</AlertDialogTitle>
         </AlertDialogHeader>
         {children}
-        <AlertDialogDescription>It goes in the first empty box slot.</AlertDialogDescription>
+        <AlertDialogDescription>Il sera placé dans le premier emplacement libre d'une boîte.</AlertDialogDescription>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={adding}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={adding}>Annuler</AlertDialogCancel>
           <AlertDialogAction
             disabled={adding}
             onClick={(event) => {
-              // Keep the dialog up while the add runs; it closes when the editor opens or the add fails.
+              // Garder la fenêtre ouverte pendant l'ajout ; elle se fermera à l'ouverture de l'éditeur ou en cas d'échec.
               event.preventDefault();
               onAdd();
             }}
           >
-            Add to box
+            Ajouter à la boîte
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -311,7 +313,8 @@ function ConfirmEncounterDialog({
   );
 }
 
-// Not useQuery: a cached result can outlive the engine's latest search, and only that search's indexes are valid.
+// Ne pas utiliser useQuery : un résultat mis en cache peut survivre à la dernière recherche du moteur,
+// alors que seuls les index de cette dernière recherche sont valides.
 function useLatestSearch<T>(search: () => Promise<T[]>) {
   const [rows, setRows] = useState<T[]>();
   const [error, setError] = useState<string>();
@@ -372,13 +375,13 @@ function Encounters({ species, home }: { species: SpeciesEntry; home: Home }) {
     <div className="grid gap-4 p-4">
       {error && <p className="text-sm text-destructive">{error}</p>}
       {!rows ? (
-        !error && <p className="text-sm text-muted-foreground">Loading…</p>
+        !error && <p className="text-sm text-muted-foreground">Chargement…</p>
       ) : !rows.length ? (
         <p className="text-sm text-muted-foreground">
-          No {species.name} encounters in {game?.version}
+          Aucune rencontre de {species.name} dans {game?.version}
         </p>
       ) : (
-        <ul aria-label="Encounters" className="rounded-lg border">
+        <ul aria-label="Rencontres" className="rounded-lg border">
           {rows.map((row, index) => (
             <li key={row.index} className={cn(index > 0 && "border-t")}>
               <EncounterButton row={row} disabled={adder.adding} onPick={() => adder.pick(row)} />
@@ -427,16 +430,16 @@ function Events({ home }: { home: Home }) {
   return (
     <>
       <div className="sticky top-0 z-10 grid gap-2 bg-background p-4">
-        <Input type="search" aria-label="Search events" placeholder="Search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <Input type="search" aria-label="Rechercher des événements" placeholder="Rechercher" value={search} onChange={(event) => setSearch(event.target.value)} />
         {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
       <div className="px-4 pb-4">
         {!rows ? (
-          !error && <p className="text-sm text-muted-foreground">Loading…</p>
+          !error && <p className="text-sm text-muted-foreground">Chargement…</p>
         ) : (
-          !shown.length && <p className="text-sm text-muted-foreground">{rows.length ? "Nothing matches." : "No events for this game."}</p>
+          !shown.length && <p className="text-sm text-muted-foreground">{rows.length ? "Aucun résultat." : "Aucun événement pour ce jeu."}</p>
         )}
-        <ul aria-label="Events" className={cn("rounded-lg", shown.length > 0 && "border")}>
+        <ul aria-label="Événements" className={cn("rounded-lg", shown.length > 0 && "border")}>
           {shown.map((row, index) => (
             <li key={row.index} className={cn(index > 0 && "border-t")}>
               <EventButton row={row} disabled={adder.adding} onPick={() => adder.pick(row)} />
@@ -450,11 +453,11 @@ function Events({ home }: { home: Home }) {
 }
 
 function eventsPage(home: Home): Page {
-  return { title: "Events", content: <Events home={home} /> };
+  return { title: "Événements", content: <Events home={home} /> };
 }
 
 function speciesPage(home: Home): Page {
-  return { title: "Add a Pokémon", sidebar: true, content: <SpeciesPicker home={home} /> };
+  return { title: "Ajouter un Pokémon", sidebar: true, content: <SpeciesPicker home={home} /> };
 }
 
 export function AddPokemonButton({
@@ -482,7 +485,7 @@ export function AddPokemonButton({
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Add a Pokémon"
+        aria-label="Ajouter un Pokémon"
         disabled={full || fromFile.adding}
         onClick={encounters ? () => nav.open(speciesPage(home)) : fromFile.pick}
       >
