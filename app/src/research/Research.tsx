@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "cn";
 import { Check, FileClock, FlaskConical, Gamepad2, Save } from "lucide-react";
@@ -83,10 +84,10 @@ export function Research({ host }: { host: ResearchHost }) {
   const tabs = (
     <TabsList className={cn("pointer-coarse:h-11", !wide && "w-full")}>
       <TabsTrigger value="compare" className="px-3">
-        Compare
+        Comparaison
       </TabsTrigger>
       <TabsTrigger value="findings" className="px-3">
-        Findings
+        Découvertes
         {findings.all.length > 0 && <span className="rounded-full bg-muted-foreground/15 px-1.5 text-xs tabular-nums">{findings.all.length}</span>}
       </TabsTrigger>
     </TabsList>
@@ -97,14 +98,14 @@ export function Research({ host }: { host: ResearchHost }) {
         value={tab}
         onValueChange={(next) => setTab(next as typeof tab)}
         role="region"
-        aria-label="Research"
+        aria-label="Recherche"
         className="fixed inset-0 z-20 gap-0 bg-background px-safe pb-safe text-foreground"
       >
-        <ScreenHeader title={inSpace ? drilled : "Research"} onBack={() => back.current()}>
+        <ScreenHeader title={inSpace ? drilled : "Recherche"} onBack={() => back.current()}>
           {!inSpace && (
             <Badge variant="outline" className="text-muted-foreground">
               <FlaskConical />
-              Lab
+              Laboratoire
             </Badge>
           )}
           {wide && tabs}
@@ -151,7 +152,7 @@ export function Research({ host }: { host: ResearchHost }) {
         onSave={(finding) => {
           findings.save(finding);
           setDraft(undefined);
-          void host.notify(`Saved ${finding.name}`);
+          void host.notify(`Enregistré : ${finding.name}`);
         }}
         onDelete={(id) => {
           findings.remove(id);
@@ -161,11 +162,11 @@ export function Research({ host }: { host: ResearchHost }) {
       <AlertDialog open={confirming !== undefined} onOpenChange={(open) => !open && setConfirming(undefined)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{confirming === "new" ? "Start a new compare?" : "Close this compare?"}</AlertDialogTitle>
-            <AlertDialogDescription>Both saves in this compare go away.</AlertDialogDescription>
+            <AlertDialogTitle>{confirming === "new" ? "Démarrer une nouvelle comparaison ?" : "Fermer cette comparaison ?"}</AlertDialogTitle>
+            <AlertDialogDescription>Les deux sauvegardes utilisées dans cette comparaison seront supprimées de la comparaison.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               variant={confirming === "close" ? "destructive" : "default"}
               onClick={() => {
@@ -177,7 +178,7 @@ export function Research({ host }: { host: ResearchHost }) {
                 if (closing) close();
               }}
             >
-              {confirming === "new" ? "New compare" : "Close compare"}
+              {confirming === "new" ? "Nouvelle comparaison" : "Fermer la comparaison"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -214,21 +215,21 @@ function StartCompare({ host, onStart }: { host: ResearchHost; onStart(from: "la
         <span className="flex size-14 items-center justify-center rounded-2xl bg-primary/15 text-primary [&_svg]:size-7">
           <FlaskConical />
         </span>
-        <h2 className="font-heading text-2xl font-medium">Compare two saves</h2>
-        <p className="text-sm text-balance text-muted-foreground">Pick a first save, do one thing in the game, then save again. You'll see which bytes changed.</p>
+        <h2 className="font-heading text-2xl font-medium">Comparer deux sauvegardes</h2>
+        <p className="text-sm text-balance text-muted-foreground">Choisissez une première sauvegarde, effectuez une action dans le jeu, puis sauvegardez à nouveau. Vous verrez quels octets ont changé.</p>
       </div>
       <div className="stagger grid gap-3">
         <Choice
           icon={<FileClock />}
-          title="Latest save"
-          line={latest ? `The save file as it is now, from ${time(latest)}` : "The save file as it is now"}
+          title="Dernière sauvegarde"
+          line={latest ? `Fichier de sauvegarde actuel, daté du ${time(latest)}` : "Fichier de sauvegarde actuel"}
           onClick={() => onStart("latest")}
         />
-        <Choice icon={<Save />} title="I'll save now" line="Use the next save the game writes" onClick={() => onStart("next")} />
+        <Choice icon={<Save />} title="Je sauvegarde maintenant" line="Utiliser la prochaine sauvegarde effectuée par le jeu" onClick={() => onStart("next")} />
       </div>
       <ul className="grid gap-1.5 text-center text-xs text-muted-foreground">
-        <li>Research only reads saves, and its data stays on this device.</li>
-        <li>Loading a save state ends a compare.</li>
+        <li>La recherche lit uniquement les sauvegardes. Les données restent sur cet appareil.</li>
+        <li>Le chargement d'un état de sauvegarde met fin à une comparaison.</li>
       </ul>
     </Page>
   );
@@ -239,22 +240,22 @@ function Waiting({ compare, onBack, onCancel }: { compare: Exclude<Compare, { st
   return (
     <Page>
       <div className="grid gap-2 text-center">
-        <h2 className="font-heading text-2xl font-medium">Play, then save in game</h2>
+        <h2 className="font-heading text-2xl font-medium">Jouez, puis sauvegardez dans le jeu</h2>
         <p className="text-sm text-balance text-muted-foreground">
-          {baseline ? "The compare opens when the game writes its next save." : "The next save the game writes becomes the first save."}
+          {baseline ? "La comparaison s'ouvrira lorsque le jeu effectuera sa prochaine sauvegarde." : "La prochaine sauvegarde effectuée par le jeu deviendra la première sauvegarde."}
         </p>
       </div>
-      <ol aria-label="Saves" className="grid rounded-xl border bg-card p-2">
-        <Step state={baseline ? "done" : "waiting"} title="First save" line={baseline ? `Kept · ${time(baseline.writtenAt)}` : "Waiting for the game to save"} />
-        <Step state={baseline ? "waiting" : "next"} title="Second save" line={baseline ? "Waiting for the game to save" : "After the first one"} />
+      <ol aria-label="Sauvegardes" className="grid rounded-xl border bg-card p-2">
+        <Step state={baseline ? "done" : "waiting"} title="Première sauvegarde" line={baseline ? `Conservée · ${time(baseline.writtenAt)}` : "En attente de la sauvegarde du jeu"} />
+        <Step state={baseline ? "waiting" : "next"} title="Deuxième sauvegarde" line={baseline ? "En attente de la sauvegarde du jeu" : "Après la première sauvegarde"} />
       </ol>
       <div className="grid gap-2">
         <Button size="lg" onClick={onBack}>
           <Gamepad2 />
-          Back to game
+          Retour au jeu
         </Button>
         <Button variant="secondary" size="lg" onClick={onCancel}>
-          Cancel compare
+          Annuler la comparaison
         </Button>
       </div>
     </Page>
@@ -312,10 +313,10 @@ function Ready({
           <CompareCard baseline={compare.baseline} after={compare.after} latest={compare.latest} onNew={onNew} onClose={onClose} />
           <p className="px-6 text-center text-sm text-muted-foreground">
             {!diff
-              ? "Reading both saves…"
+              ? "Lecture des deux sauvegardes…"
               : diff.state === "no-layout"
-                ? "No layout describes this game's saves yet."
-                : "These saves couldn't be read with this game's layout."}
+                ? "Aucune structure ne décrit encore les sauvegardes de ce jeu."
+                : "Impossible de lire ces sauvegardes avec la structure de ce jeu."}
           </p>
         </div>
       </main>
@@ -381,7 +382,7 @@ function Ready({
   if (wide)
     return (
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
-        <aside aria-label="Changes" className="min-h-0 overflow-y-auto border-r px-4 pt-4">
+        <aside aria-label="Modifications" className="min-h-0 overflow-y-auto border-r px-4 pt-4">
           {list}
         </aside>
         <section
