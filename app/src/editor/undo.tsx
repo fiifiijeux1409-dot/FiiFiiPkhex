@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Toast, WithAction } from "@/components/Toast";
 import type { SaveHost } from "./editSession";
@@ -59,7 +60,7 @@ export function UndoToast({ children, onUndo }: { children?: ReactNode; onUndo()
 
 export function WithUndo({ children, onUndo }: { children: ReactNode; onUndo(): void }) {
   return (
-    <WithAction action="Undo" onAction={onUndo}>
+    <WithAction action="Annuler" onAction={onUndo}>
       {children}
     </WithAction>
   );
