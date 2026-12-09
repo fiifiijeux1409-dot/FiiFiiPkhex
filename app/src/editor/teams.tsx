@@ -1,3 +1,4 @@
+
 import { useId, useState } from "react";
 import { X } from "lucide-react";
 import { useBox, useEngine, useQuery } from "@pkhex-everywhere/react";
@@ -37,7 +38,7 @@ function Member({ pokemon, team }: { pokemon: PokemonSummary; team: Team }) {
         data-focus-left={tileId}
         variant="secondary"
         size="icon-sm"
-        aria-label={`Remove ${pokemon.nickname}`}
+        aria-label={`Retirer ${pokemon.nickname}`}
         className="absolute top-1.5 right-1.5"
         onClick={() => setConfirming(true)}
       >
@@ -45,14 +46,14 @@ function Member({ pokemon, team }: { pokemon: PokemonSummary; team: Team }) {
       </Button>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <ConfirmDialog
-        title={`Remove ${pokemon.nickname} from ${team.label}?`}
-        action="Remove"
+        title={`Retirer ${pokemon.nickname} de ${team.label} ?`}
+        action="Retirer"
         destructive
         open={confirming}
         onConfirm={() => void remove()}
         onCancel={() => setConfirming(false)}
       >
-        The Pokémon after it move up a slot.
+        Les Pokémon suivants remonteront d'une place.
       </ConfirmDialog>
     </div>
   );
@@ -114,14 +115,14 @@ function TeamCard({ team }: { team: Team }) {
             variant="outline"
             size="sm"
             disabled={entry.filled >= entry.slots}
-            onClick={() => home.open({ title: `Add to ${label}`, content: <PickFromBox team={entry} home={home} /> })}
+            onClick={() => home.open({ title: `Ajouter à ${label}`, content: <PickFromBox team={entry} home={home} /> })}
           >
-            Add from box
+            Ajouter depuis une boîte
           </Button>
         </CardAction>
       </CardHeader>
       <CardContent>
-        {entry.filled > 0 ? <Members team={team} /> : <p className="text-sm text-muted-foreground">No Pokémon yet.</p>}
+        {entry.filled > 0 ? <Members team={team} /> : <p className="text-sm text-muted-foreground">Aucun Pokémon pour le moment.</p>}
       </CardContent>
     </Card>
   );
@@ -137,7 +138,7 @@ function Cup({ cup, teams }: { cup: string | null; teams: TeamEntry[] }) {
         </h2>
       )}
       {teams.map((entry, index) => (
-        <TeamCard key={entry.team} team={{ entry, label: `Team ${index + 1}` }} />
+        <TeamCard key={entry.team} team={{ entry, label: `Équipe ${index + 1}` }} />
       ))}
     </section>
   );
@@ -163,4 +164,4 @@ function Teams() {
   );
 }
 
-export const teamsPage: Page = { title: "Teams", sidebar: true, content: <Teams /> };
+export const teamsPage: Page = { title: "Équipes", sidebar: true, content: <Teams /> };
