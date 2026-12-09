@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import { Crossfade } from "@/plugin-kit/motion";
 import { PokemonArt, summaryArt } from "@/game-art/gameArt";
@@ -27,14 +28,14 @@ export function TrainerAndParty({ summary: { trainer, party, progress }, childre
         <ProgressStats progress={progress} pixel />
       </div>
       {party.length > 0 && (
-        <ul aria-label="Party" className="grid grid-cols-6 gap-1">
+        <ul aria-label="Équipe" className="grid grid-cols-6 gap-1">
           {party.map((pokemon, slot) => (
             <li key={slot} className="grid justify-items-center gap-0.5">
               <Crossfade value={`${pokemon.speciesId}-${pokemon.form.id}-${pokemon.isShiny}`}>
                 <PokemonArt pokemon={summaryArt(pokemon)} size={12} />
               </Crossfade>
               <Crossfade value={pokemon.level}>
-                <span className="text-xs text-muted-foreground">Lv. {pokemon.level}</span>
+                <span className="text-xs text-muted-foreground">Niv. {pokemon.level}</span>
               </Crossfade>
             </li>
           ))}
