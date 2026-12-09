@@ -1,3 +1,4 @@
+
 import { useId, useState } from "react";
 import { Check } from "lucide-react";
 import { useBack } from "@/back/back";
@@ -20,7 +21,7 @@ import type { Game } from "@/library/scan";
 import { moveFocusWithArrows, PadNavigation } from "@/pad-navigation/PadNavigation";
 import { cartName, carts, type Cart } from "./setting";
 
-const line = "The Game Boy game plugged into the controller.";
+const line = "Le jeu Game Boy inséré dans la manette.";
 
 export function TransferPakCard({ games, chosen, onChoose }: { games: Game[]; chosen: string | null; onChoose(game: string | null): void }) {
   const headingId = useId();
@@ -46,8 +47,8 @@ export function TransferPakCard({ games, chosen, onChoose }: { games: Game[]; ch
           </span>
         </ComboboxTrigger>
         <ComboboxContent>
-          <ComboboxInput showTrigger={false} placeholder="Search" aria-label="Search" />
-          <ComboboxEmpty>No matches</ComboboxEmpty>
+          <ComboboxInput showTrigger={false} placeholder="Rechercher" aria-label="Rechercher" />
+          <ComboboxEmpty>Aucun résultat</ComboboxEmpty>
           <ComboboxList>
             {(cart: Cart) => (
               <ComboboxItem key={cart.path ?? ""} value={cart}>
@@ -104,15 +105,15 @@ export function TransferPakScreen({
         </div>
       </main>
       <ConfirmDialog
-        title="Restart the game?"
-        action="Restart"
+        title="Redémarrer le jeu ?"
+        action="Redémarrer"
         open={!!asking}
         onConfirm={() => asking && onRestart(asking.path)}
         onCancel={() => setAsking(undefined)}
       >
         {asking?.path
-          ? `The game restarts with ${cartName(asking.path)} in the Transfer Pak. Play since your last save is lost.`
-          : "The game restarts with a Controller Pak in place of the Transfer Pak. Play since your last save is lost."}
+          ? `Le jeu va redémarrer avec ${cartName(asking.path)} dans le Transfer Pak. La progression depuis la dernière sauvegarde sera perdue.`
+          : "Le jeu va redémarrer avec un Controller Pak à la place du Transfer Pak. La progression depuis la dernière sauvegarde sera perdue."}
       </ConfirmDialog>
     </div>
   );
