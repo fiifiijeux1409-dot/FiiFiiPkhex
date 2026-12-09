@@ -1,3 +1,4 @@
+
 import { Suspense, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useEvents, useInventory, useQuery } from "@pkhex-everywhere/react";
 import type { EventFlag, EventWork, TicketsAndIslands } from "@pkhex-everywhere/engine";
@@ -26,8 +27,8 @@ import type { Page } from "./EditorScreen";
 
 const rowHeight = 56;
 const shortcuts = [
-  { label: "Legendaries and rebattles", category: "Rebattle" },
-  { label: "Story progress", category: "StoryProgress" },
+  { label: "Légendaires et revanche", category: "Rebattle" },
+  { label: "Progression de l'histoire", category: "StoryProgress" },
 ];
 
 type Entry = { index: number; name: string; category: string };
@@ -41,11 +42,13 @@ function Notice() {
   return (
     <Alert>
       <TriangleAlert />
-      <AlertTitle>Changing event flags can break the story</AlertTitle>
-      <AlertDescription>Applying an edit keeps a backup of the save, which you can restore from the game page.</AlertDescription>
+      <AlertTitle>Modifier les événements peut bloquer la progression du jeu</AlertTitle>
+      <AlertDescription>
+        Chaque modification crée une sauvegarde de secours que vous pouvez restaurer depuis la page du jeu.
+      </AlertDescription>
       <AlertAction>
         <Button size="sm" variant="secondary" onClick={() => void change({ eventsNoticeDismissed: true })}>
-          Got it
+          Compris
         </Button>
       </AlertAction>
     </Alert>
@@ -69,11 +72,11 @@ function Row({ name, caption, children }: { name: string; caption: string; child
   );
 }
 
-const caption = (entry?: Entry) => (entry ? `#${entry.index} · ${entry.category}` : "No name in PKHeX");
+const caption = (entry?: Entry) => (entry ? `#${entry.index} · ${entry.category}` : "Aucun nom dans PKHeX");
 
 function FlagRow({ index, flag, value, setFlag }: { index: number; flag?: EventFlag; value: boolean; setFlag: SetFlag }) {
   return (
-    <Row name={flag?.name ?? `Flag ${index}`} caption={caption(flag)}>
+    <Row name={flag?.name ?? `Drapeau ${index}`} caption={caption(flag)}>
       {(id, captionId) => (
         <Switch id={id} aria-describedby={captionId} checked={value} onCheckedChange={(value) => setFlag(index, value)} />
       )}
@@ -118,7 +121,7 @@ function WorkNumber({
       inputMode="numeric"
       min={min}
       max={max}
-      placeholder={value === undefined ? "Value" : undefined}
+      placeholder={value === undefined ? "Valeur" : undefined}
       defaultValue={shown}
       onBlur={(event) => void save(event.currentTarget)}
       onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
@@ -143,10 +146,10 @@ function WorkRow({
   const options = entry?.options ?? [];
   const choices = options.map((option) => ({ id: option.value, name: option.name }));
   if (entry && !options.some((option) => option.value === entry.value))
-    choices.push({ id: entry.value, name: `Other (${entry.value})` });
+    choices.push({ id: entry.value, name: `Autre (${entry.value})` });
 
   return (
-    <Row name={entry?.name ?? `Work ${index}`} caption={caption(entry)}>
+    <Row name={entry?.name ?? `Travail ${index}`} caption={caption(entry)}>
       {(id, captionId) =>
         entry && options.length ? (
           <div className="w-40 shrink-0">
@@ -180,7 +183,7 @@ function EditByIndex({ count, children }: { count: number; children(index: numbe
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="text-sm font-medium">
-        Edit by index
+        Modifier par index
       </label>
       <Input
         id={id}
@@ -188,14 +191,14 @@ function EditByIndex({ count, children }: { count: number; children(index: numbe
         inputMode="numeric"
         min={0}
         max={count - 1}
-        placeholder={`0 to ${count - 1}`}
+        placeholder={`De 0 à ${count - 1}`}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      {text && index === undefined && <p className="text-sm text-muted-foreground">This save has indexes 0 to {count - 1}.</p>}
+      {text && index === undefined && <p className="text-sm text-muted-foreground">Les index de cette sauvegarde vont de 0 à {count - 1}.</p>}
       {index !== undefined && (
         <div className="h-14 rounded-lg border">
-          <Suspense fallback={<p className="p-3 text-sm text-muted-foreground">Loading…</p>}>{children(index)}</Suspense>
+          <Suspense fallback={<p className="p-3 text-sm text-muted-foreground">Chargement…</p>}>{children(index)}</Suspense>
         </div>
       )}
     </div>
@@ -229,7 +232,8 @@ function EntryList<T extends Entry>({
     scrollMargin,
   });
 
-  // The list sits below the notice and the search inside the page's own scroller, and moves when anything there resizes.
+  // La liste se trouve sous l'avertissement et la recherche dans le défilement propre à la page.
+  // Elle se repositionne lorsque les éléments de cette zone changent de taille.
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list || !scroller) return;
@@ -242,7 +246,7 @@ function EntryList<T extends Entry>({
 
   return (
     <>
-      {!entries.length && <p className="text-sm text-muted-foreground">Nothing matches.</p>}
+      {!entries.length && <p className="text-sm text-muted-foreground">Aucun résultat.</p>}
       <div
         ref={listRef}
         role="list"
@@ -314,8 +318,8 @@ function Section<T extends Entry>({
       <div className="sticky top-0 z-10 grid gap-2 bg-background p-4">
         <Input
           type="search"
-          aria-label={`Search ${label.toLowerCase()}`}
-          placeholder="Search by name or index"
+          aria-label={`Rechercher dans ${label.toLowerCase()}`}
+          placeholder="Rechercher par nom ou par index"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -356,7 +360,7 @@ function Tickets({
 
   return (
     <div className="grid gap-4 p-4">
-      <p className="text-sm text-muted-foreground">Gives the Mystery Gift tickets, which open the event islands.</p>
+      <p className="text-sm text-muted-foreground">Ajoute les tickets Cadeau Mystère qui permettent d'accéder aux îles événementielles.</p>
       <div role="list" aria-label="Tickets" className="rounded-lg border">
         {gen3.tickets.map((ticket, i) => (
           <div
@@ -366,7 +370,7 @@ function Tickets({
             className={cn("flex h-14 flex-col justify-center px-3", i > 0 && "border-t")}
           >
             <span className="truncate">{ticket}</span>
-            <span className="truncate text-xs text-muted-foreground">{held.has(ticket) ? "In the bag" : "Missing"}</span>
+            <span className="truncate text-xs text-muted-foreground">{held.has(ticket) ? "Dans le sac" : "Manquant"}</span>
           </div>
         ))}
       </div>
@@ -375,12 +379,12 @@ function Tickets({
         disabled={!gen3.anyTicketMissing}
         onClick={() => (gen3.oldSeaMapNeedsConfirmation ? setAsking(true) : giveTickets(false))}
       >
-        Give tickets
+        Ajouter les tickets
       </Button>
       {gen3.islands.length > 0 && (
         <div className="grid gap-2">
-          <h2 className="text-sm font-medium">Islands</h2>
-          <div role="list" aria-label="Islands" className="rounded-lg border">
+          <h2 className="text-sm font-medium">Îles</h2>
+          <div role="list" aria-label="Îles" className="rounded-lg border">
             {gen3.islands.map((island, i) => (
               <div key={island.index} role="listitem" className={cn("h-14", i > 0 && "border-t")}>
                 <FlagRow index={island.index} flag={island} value={island.value} setFlag={setFlag} />
@@ -392,14 +396,14 @@ function Tickets({
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Give the Old Sea Map too?</AlertDialogTitle>
-            <AlertDialogDescription>It was only given out in Japan.</AlertDialogDescription>
+            <AlertDialogTitle>Ajouter également la Carte Vieille Mer ?</AlertDialogTitle>
+            <AlertDialogDescription>Elle a uniquement été distribuée au Japon.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="outline" onClick={() => giveTickets(false)}>
-              Leave it out
+              Ne pas l'ajouter
             </AlertDialogCancel>
-            <AlertDialogAction onClick={() => giveTickets(true)}>Include it</AlertDialogAction>
+            <AlertDialogAction onClick={() => giveTickets(true)}>L'inclure</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -412,7 +416,7 @@ function Events() {
   const [error, setError] = useState<string>();
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 
-  if (!events) return <p className="p-4 text-sm text-muted-foreground">This save has no event flags.</p>;
+  if (!events) return <p className="p-4 text-sm text-muted-foreground">Cette sauvegarde ne contient aucun événement.</p>;
 
   const attempt = (change: Promise<unknown>) =>
     change.then(
@@ -430,7 +434,7 @@ function Events() {
 
   const flags = (
     <Section
-      label="Flags"
+      label="Drapeaux"
       entries={events.flags}
       scroller={scroller}
       shortcuts={shortcuts}
@@ -444,13 +448,13 @@ function Events() {
   );
 
   const tabs = [
-    { value: "flags", label: "Flags", content: flags },
+    { value: "flags", label: "Drapeaux", content: flags },
     events.work.length > 0 && {
       value: "work",
-      label: "Work",
+      label: "Progression",
       content: (
         <Section
-          label="Work"
+          label="Progression"
           entries={events.work}
           scroller={scroller}
           byIndex={
@@ -511,4 +515,4 @@ function Events() {
   );
 }
 
-export const eventsPage: Page = { title: "Events", sidebar: true, content: <Events /> };
+export const eventsPage: Page = { title: "Événements", sidebar: true, content: <Events /> };
