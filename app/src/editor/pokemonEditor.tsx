@@ -1,3 +1,4 @@
+
 import { useEffect, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { useEngine, usePokemonDetails, useQuery } from "@pkhex-everywhere/react";
@@ -102,7 +103,7 @@ function Basics({ at, pokemon: { details, options } }: { at: PokemonHandle; poke
   const hasItemIcons = useHasItemIcons();
   return (
     <>
-      <Field label="Species">
+      <Field label="Espèce">
         {(id) => (
           <ChoiceSelect
             id={id}
@@ -113,7 +114,7 @@ function Basics({ at, pokemon: { details, options } }: { at: PokemonHandle; poke
           />
         )}
       </Field>
-      <Field label="Level">{(id) => <NumberInput id={id} value={details.level} onCommit={(level) => update({ level })} />}</Field>
+      <Field label="Niveau">{(id) => <NumberInput id={id} value={details.level} onCommit={(level) => update({ level })} />}</Field>
       {natures.length > 0 && (
         <Field label="Nature">
           {(id) => (
@@ -128,7 +129,7 @@ function Basics({ at, pokemon: { details, options } }: { at: PokemonHandle; poke
         </Field>
       )}
       {options.abilities.length > 0 && (
-        <Field label="Ability">
+        <Field label="Talent">
           {(id) => (
             <ChoiceSelect
               id={id}
@@ -141,7 +142,7 @@ function Basics({ at, pokemon: { details, options } }: { at: PokemonHandle; poke
         </Field>
       )}
       {options.heldItems.length > 1 && (
-        <Field label="Held item">
+        <Field label="Objet tenu">
           {(id) => (
             <ChoiceSelect
               id={id}
@@ -157,7 +158,7 @@ function Basics({ at, pokemon: { details, options } }: { at: PokemonHandle; poke
   );
 }
 
-const noMove: Choice = { id: 0, name: "(None)" };
+const noMove: Choice = { id: 0, name: "(Aucune)" };
 
 function moveChoices(slots: MoveSlot[], offered: Choice[]): (slot: MoveSlot) => Choice[] {
   const known = new Set(slots.map((slot) => slot.id));
@@ -177,7 +178,7 @@ function Moves({ at, pokemon: { details, options } }: { at: PokemonHandle; pokem
   const slots = (offered: Choice[]) => {
     const choicesFor = moveChoices(details.moves, offered);
     return details.moves.map((slot, index) => (
-      <Field key={index} label={`Move ${index + 1}`}>
+      <Field key={index} label={`Attaque ${index + 1}`}>
         {(id) => (
           <div className="flex items-center gap-3">
             <ChoiceSelect id={id} choices={choicesFor(slot)} value={slot.id} onChange={(move) => change(index, move)} />
@@ -191,19 +192,19 @@ function Moves({ at, pokemon: { details, options } }: { at: PokemonHandle; pokem
   };
   return (
     <>
-      <SwitchField label="Show all moves" checked={showAll} onChange={setShowAll} />
+      <SwitchField label="Afficher toutes les attaques" checked={showAll} onChange={setShowAll} />
       {showAll ? <AllMoves>{slots}</AllMoves> : slots(options.moves)}
     </>
   );
 }
 
 const stats: { key: keyof StatValues; label: string }[] = [
-  { key: "health", label: "HP" },
-  { key: "attack", label: "Attack" },
-  { key: "defense", label: "Defense" },
-  { key: "specialAttack", label: "Sp. Atk" },
-  { key: "specialDefense", label: "Sp. Def" },
-  { key: "speed", label: "Speed" },
+  { key: "health", label: "PV" },
+  { key: "attack", label: "Attaque" },
+  { key: "defense", label: "Défense" },
+  { key: "specialAttack", label: "Att. Spé." },
+  { key: "specialDefense", label: "Déf. Spé." },
+  { key: "speed", label: "Vitesse" },
 ];
 
 function Stats({ at, pokemon: { details } }: { at: PokemonHandle; pokemon: Pokemon }) {
@@ -240,11 +241,11 @@ function Shadow({ at, pokemon: { details } }: { at: PokemonHandle; pokemon: Poke
   const { update } = useDraft(at);
   return (
     <>
-      <Field label="Heart gauge">
+      <Field label="Jauge de cœur">
         {(id) => <NumberInput id={id} value={details.purification ?? 0} onCommit={(purification) => update({ purification })} />}
       </Field>
       <Button variant="outline" onClick={() => void update({ isShadow: false })}>
-        Purify
+        Purifier
       </Button>
     </>
   );
@@ -255,12 +256,13 @@ const speciesName = ({ details, options }: Pokemon) =>
 
 const genderSymbols = { male: "♂", female: "♀", genderless: "" };
 
-const issueLabel = (count: number) => (count === 0 ? "Not legal" : `${count} ${count === 1 ? "issue" : "issues"}`);
+const issueLabel = (count: number) =>
+  count === 0 ? "Aucune anomalie" : `${count} ${count === 1 ? "anomalie" : "anomalies"}`;
 
 function LegalityChip({ legality }: { legality: Legality }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
-  if (legality.valid) return <Badge variant="secondary">Legal</Badge>;
+  if (legality.valid) return <Badge variant="secondary">Conforme</Badge>;
   return (
     <div className="grid justify-items-center gap-2 @md:justify-items-start">
       <Badge variant="destructive" asChild>
@@ -346,7 +348,7 @@ function Hero({
           <div className="flex max-w-full items-center gap-2 text-3xl font-bold tracking-tight">
             {update ? (
               <TextInput
-                aria-label="Nickname"
+                aria-label="Surnom"
                 className="h-auto min-w-0 border-transparent bg-transparent px-1 text-center text-3xl font-bold tracking-tight shadow-none hover:border-input md:text-3xl dark:bg-transparent @md:text-left"
                 value={details.nickname}
                 onCommit={(nickname) => update({ nickname })}
@@ -357,9 +359,9 @@ function Hero({
             {update ? (
               <button
                 type="button"
-                aria-label="Shiny"
+                aria-label="Chromatique"
                 aria-pressed={details.isShiny}
-                title="Shiny"
+                title="Chromatique"
                 onClick={() => void update({ isShiny: !details.isShiny })}
                 className={cn(
                   "rounded-md px-1 text-2xl transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
@@ -370,16 +372,16 @@ function Hero({
               </button>
             ) : (
               details.isShiny && (
-                <span className="text-2xl text-warning" title="Shiny">
-                  ★<span className="sr-only">Shiny</span>
+                <span className="text-2xl text-warning" title="Chromatique">
+                  ★<span className="sr-only">Chromatique</span>
                 </span>
               )
             )}
-            {details.isEgg && <Badge variant="outline">Egg</Badge>}
-            {details.isShadow && <Badge variant="outline">Shadow</Badge>}
+            {details.isEgg && <Badge variant="outline">Œuf</Badge>}
+            {details.isShadow && <Badge variant="outline">Obscur</Badge>}
           </div>
           <p className="text-sm text-muted-foreground">
-            {[species, form, `Lv. ${details.level}`, genderSymbols[details.gender]].filter(Boolean).join(" · ")}
+            {[species, form, `Niv. ${details.level}`, genderSymbols[details.gender]].filter(Boolean).join(" · ")}
           </p>
           <TypePills types={details.types} />
           {details.legality && <LegalityChip legality={details.legality} />}
@@ -410,21 +412,21 @@ function SaveBar({ at, changes, legality }: { at: PokemonHandle; changes: number
     setSaving(false);
   };
   return (
-    <div role="region" aria-label="Unsaved changes" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div role="region" aria-label="Modifications non enregistrées" className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <span className="text-sm font-medium">
-        {changes} {changes === 1 ? "change" : "changes"}
+        {changes} {changes === 1 ? "modification" : "modifications"}
       </span>
       {legality && (
         <span className={cn("text-sm", legality.valid ? "text-muted-foreground" : "text-destructive")}>
-          {legality.valid ? "✓ Legal" : `⚠ ${issueLabel(legality.messages.length)}`}
+          {legality.valid ? "✓ Conforme" : `⚠ ${issueLabel(legality.messages.length)}`}
         </span>
       )}
       <div className="ml-auto flex gap-2">
         <Button variant="outline" size="lg" disabled={saving} onClick={discard}>
-          Discard
+          Annuler
         </Button>
         <Button size="lg" disabled={saving} onClick={() => void saveDraft()}>
-          Save
+          Enregistrer
         </Button>
       </div>
     </div>
@@ -440,7 +442,7 @@ function PokemonEditor({ at }: { at: PokemonHandle }) {
     return close;
   }, [at, open, close]);
 
-  if (!view) return <p className="p-4 text-sm text-muted-foreground">Loading…</p>;
+  if (!view) return <p className="p-4 text-sm text-muted-foreground">Chargement…</p>;
   if (!view.pokemon) return <p className="p-4 text-sm text-destructive">{view.error}</p>;
   const pokemon = view.pokemon;
   const { details, options } = pokemon;
@@ -455,17 +457,17 @@ function PokemonEditor({ at }: { at: PokemonHandle }) {
           update={update}
         />
         <div className="grid items-start gap-4 @3xl:grid-cols-2">
-          <EditorCard title="Basics">
+          <EditorCard title="Informations générales">
             <Basics at={at} pokemon={pokemon} />
           </EditorCard>
-          <EditorCard title="Moves">
+          <EditorCard title="Attaques">
             <Moves at={at} pokemon={pokemon} />
           </EditorCard>
-          <EditorCard title="Stats">
+          <EditorCard title="Statistiques">
             <Stats at={at} pokemon={pokemon} />
           </EditorCard>
           {details.isShadow && (
-            <EditorCard title="Shadow">
+            <EditorCard title="Pokémon obscur">
               <Shadow at={at} pokemon={pokemon} />
             </EditorCard>
           )}
