@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageOff, ImagePlus, Link, RotateCcw, Search } from "lucide-react";
 import { BottomSheet } from "@/plugin-kit/BottomSheet";
@@ -15,8 +16,8 @@ import { matchBoxArt, rankBoxArt } from "./match";
 const PAGE = 30;
 
 const kinds: { kind: BoxArtKind; label: string }[] = [
-  { kind: "Named_Boxarts", label: "Box art" },
-  { kind: "Named_Titles", label: "Title screens" },
+  { kind: "Named_Boxarts", label: "Jaquettes" },
+  { kind: "Named_Titles", label: "Écrans-titres" },
 ];
 
 type Saving = "file" | "url" | "none" | "default" | { image: string };
@@ -74,10 +75,10 @@ function Gallery({
     return () => observer.disconnect();
   }, [results, shown]);
 
-  if (names === "failed") return <p className="py-8 text-center text-muted-foreground">Couldn't load box art from libretro</p>;
-  if (names === "offline") return <p className="py-8 text-center text-muted-foreground">Connect to the internet to browse box art</p>;
+  if (names === "failed") return <p className="py-8 text-center text-muted-foreground">Impossible de charger les jaquettes depuis Libretro.</p>;
+  if (names === "offline") return <p className="py-8 text-center text-muted-foreground">Connecte-toi à Internet pour parcourir les jaquettes.</p>;
   if (!names) return <Spinner className="mx-auto my-8" />;
-  if (!results.length) return <p className="py-8 text-center text-muted-foreground">No box art matches</p>;
+  if (!results.length) return <p className="py-8 text-center text-muted-foreground">Aucune jaquette correspondante.</p>;
 
   return (
     <>
@@ -168,18 +169,18 @@ export function BoxArtSheet({
   return (
     <BottomSheet
       open={open}
-      title="Box art"
+      title="Jaquette"
       onClose={close}
       centeredFromSm
       className="h-[85dvh] content-start sm:h-[80dvh] sm:max-w-2xl"
     >
       <div className="grid gap-1">
         <MenuEntry icon={<ImagePlus />} disabled={busy} onClick={() => void save("file", boxArt.host.chooseFile)}>
-          Choose image
+          Choisir une image
           {saving === "file" && <Spinner className="ml-auto" />}
         </MenuEntry>
         <MenuEntry icon={<Link />} disabled={busy} aria-expanded={typingUrl} onClick={() => setTypingUrl((typing) => !typing)}>
-          From URL
+          Depuis une adresse URL
         </MenuEntry>
         {typingUrl && (
           <form
@@ -194,7 +195,7 @@ export function BoxArtSheet({
                 type="url"
                 inputMode="url"
                 autoFocus
-                aria-label="Image URL"
+                aria-label="Adresse de l'image"
                 placeholder="https://"
                 value={url}
                 disabled={busy}
@@ -203,7 +204,7 @@ export function BoxArtSheet({
               />
               <Button type="submit" disabled={busy || !url.trim()} aria-busy={saving === "url" || undefined}>
                 {saving === "url" && <Spinner />}
-                Use
+                Utiliser
               </Button>
             </div>
             {urlError && (
@@ -215,13 +216,13 @@ export function BoxArtSheet({
         )}
         {chosen === true && (
           <MenuEntry icon={<RotateCcw />} disabled={busy} onClick={() => void save("default", boxArt.host.chooseDefault)}>
-            Use default
+            Utiliser l'image par défaut
             {saving === "default" && <Spinner className="ml-auto" />}
           </MenuEntry>
         )}
         {chosen === false && (
           <MenuEntry icon={<ImageOff />} disabled={busy} onClick={() => void save("none", boxArt.host.chooseNone)}>
-            No box art
+            Aucune jaquette
             {saving === "none" && <Spinner className="ml-auto" />}
           </MenuEntry>
         )}
@@ -234,7 +235,7 @@ export function BoxArtSheet({
             </InputGroupAddon>
             <InputGroupInput
               type="search"
-              aria-label="Search box art"
+              aria-label="Rechercher une jaquette"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
