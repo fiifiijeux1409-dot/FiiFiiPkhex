@@ -1,3 +1,4 @@
+
 import { useBack } from "@/back/back";
 import { ScreenHeader } from "@/plugin-kit/ScreenHeader";
 import type { Input } from "@/input/input";
@@ -14,10 +15,10 @@ export function AchievementsScreen({
   onResume,
 }: {
   achievements: Achievement[];
-  /** The game's input, so a pad can move through the list over a paused game. */
+  /** Les commandes du jeu permettent à une manette de parcourir la liste au-dessus d'un jeu en pause. */
   input?: Input;
   onBack(): void;
-  /** Over a paused game, a details sheet's Resume resumes it. */
+  /** Depuis un jeu en pause, le bouton Reprendre de la fiche relance le jeu. */
   onResume?(): void;
 }) {
   const { open, shown, pick, close } = useAchievementSheet();
@@ -28,7 +29,7 @@ export function AchievementsScreen({
   return (
     <div className="fixed inset-0 z-20 overflow-y-auto bg-background px-safe pb-safe">
       {input && <PadNavigation input={input} />}
-      <ScreenHeader title="Achievements" onBack={back}>
+      <ScreenHeader title="Succès" onBack={back}>
         <span className="flex-none text-sm text-muted-foreground tabular-nums">{tallyText(achievements)}</span>
       </ScreenHeader>
       <main className="mx-auto max-w-2xl p-4" onKeyDown={moveFocusWithArrows}>
