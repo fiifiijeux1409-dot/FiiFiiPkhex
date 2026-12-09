@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Choice } from "@pkhex-everywhere/engine";
 import { Button } from "@/components/ui/button";
@@ -65,8 +66,8 @@ export function ChoiceSelect<T extends Choice>({
         </span>
       </ComboboxTrigger>
       <ComboboxContent>
-        <ComboboxInput showTrigger={false} placeholder="Search" aria-label="Search" />
-        <ComboboxEmpty>No matches</ComboboxEmpty>
+        <ComboboxInput showTrigger={false} placeholder="Rechercher" aria-label="Rechercher" />
+        <ComboboxEmpty>Aucun résultat</ComboboxEmpty>
         <ComboboxList>{(choice: T) => <ChoiceRow key={choice.id} choice={choice} icon={icon} />}</ComboboxList>
       </ComboboxContent>
     </Combobox>
